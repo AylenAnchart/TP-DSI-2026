@@ -40,6 +40,16 @@ class FormatoCsvDonantesTest {
                 .isInstanceOf(ReglaDeNegocioException.class);
     }
 
+    /** Informe de pruebas (problema 8): el error decía "No enum constant ar.utn.donatrack...TipoDonante.MARCIANA". */
+    @Test
+    void losTiposInvalidosSeExplicanEnLenguajeDeUsuario() {
+        assertThatThrownBy(() -> formato.parsear("MARCIANA,DNI,1,X,x@mail.com,", 7))
+                .hasMessage("Línea 7: tipo de persona inválido: MARCIANA (HUMANA o JURIDICA)");
+        assertThatThrownBy(() -> formato.parsear("HUMANA,PATENTE,1,X,x@mail.com,", 9))
+                .hasMessageStartingWith("Línea 9: tipo de documento inválido: PATENTE (")
+                .hasMessageNotContaining("enum").hasMessageNotContaining("ar.utn");
+    }
+
     @Test
     void separaNombreYApellidoDeUnaPersonaHumana() {
         FilaDonante f = formato.parsear("HUMANA,DNI,12345678,María José García,mj@mail.com,", 2);

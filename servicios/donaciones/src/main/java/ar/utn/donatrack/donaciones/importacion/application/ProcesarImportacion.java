@@ -117,8 +117,16 @@ public class ProcesarImportacion {
         List<Bienvenida> bienvenidas = new ArrayList<>();
         int[] contadores = new int[2]; // [creados, actualizados]
         transaccion.ejecutar(() -> {
+            // Email repetido dentro del lote: vale la PRIMERA fila y las demás son errores (antes la última pisaba
+            // a la primera sin contarse y creados + actualizados + errores no daba el total de filas).
             Map<String, FilaDonante> porEmail = new LinkedHashMap<>();
-            filas.forEach(f -> porEmail.put(f.email(), f)); // si el email se repite en el archivo, gana la última fila
+            for (FilaDonante f : filas) {
+                FilaDonante primera = porEmail.putIfAbsent(f.email(), f);
+                if (primera != null) {
+                    errores.add(new Importacion.ErrorFila(f.numeroLinea(), "Línea " + f.numeroLinea() + ": el email "
+                            + f.email() + " ya aparece en la línea " + primera.numeroLinea() + " del archivo"));
+                }
+            }
             Map<String, Donante> existentes = donantes.buscarPorEmails(porEmail.keySet()).stream()
                     .collect(Collectors.toMap(Donante::email, Function.identity()));
             // Dueño de cada documento: los que ya están en la base (una consulta por lote) y, a medida que se
@@ -151,7 +159,10 @@ public class ProcesarImportacion {
                     nuevasCuentas.add(new ServicioCuentas.NuevaCuenta(d.email(), d.nombreVisible(), "DONANTE",
                             d.tipo().name(), d.id().toString(), null));
                 } catch (ReglaDeNegocioException e) {
-                    errores.add(new Importacion.ErrorFila(f.numeroLinea(), e.getMessage()));
+                    // Los errores del dominio (p. ej. "Número de DNI inválido") no traen la línea: mismo formato para todos.
+                    String mensaje = e.getMessage().startsWith("Línea ") ? e.getMessage()
+                            : "Línea " + f.numeroLinea() + ": " + e.getMessage();
+                    errores.add(new Importacion.ErrorFila(f.numeroLinea(), mensaje));
                 }
             }
             donantes.guardarTodos(aGuardar);

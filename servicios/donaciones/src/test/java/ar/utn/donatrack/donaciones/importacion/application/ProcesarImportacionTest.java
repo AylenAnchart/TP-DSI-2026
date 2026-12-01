@@ -92,6 +92,26 @@ class ProcesarImportacionTest {
         assertThat(cuentas.llamadasLote).isEqualTo(lotes);
     }
 
+    // Informe de pruebas (problema 8): cada fila cuenta exactamente una vez y los errores son legibles.
+
+    @Test
+    void unEmailRepetidoEnElArchivoEsUnErrorDeLaSegundaFilaYLasCuentasCierran() {
+        Importacion r = importar(List.of("TipoPersona,TipoDoc,Documento,Nombre,Email,Telefono",
+                "HUMANA,DNI,11111111,Ana Pérez,ana@mail.com,",
+                "HUMANA,DNI,22222222,Beto Ruiz,beto@mail.com,",
+                "HUMANA,DNI,33333333,Ana Repetida,ana@mail.com,",
+                "MARCIANA,DNI,44444444,Zorg,zorg@mail.com,",
+                "HUMANA,DNI,abc,Doc Con Letras,letras@mail.com,"));
+
+        assertThat(r.creados() + r.actualizados() + r.conError()).isEqualTo(r.filasProcesadas()).isEqualTo(5);
+        assertThat(r.creados()).isEqualTo(2);
+        assertThat(r.errores()).extracting(Importacion.ErrorFila::linea).containsExactlyInAnyOrder(4, 5, 6);
+        assertThat(r.errores()).allSatisfy(e -> assertThat(e.mensaje()).startsWith("Línea " + e.linea() + ":"));
+        assertThat(r.errores()).filteredOn(e -> e.linea() == 4).singleElement()
+                .satisfies(e -> assertThat(e.mensaje()).contains("ana@mail.com").contains("línea 2"));
+        assertThat(((PersonaHumana) donantes.buscarPorEmail("ana@mail.com").orElseThrow()).nombre()).isEqualTo("Ana");
+    }
+
     // Informe de pruebas (problema 3): el documento tiene que ser único también al importar.
 
     @Test

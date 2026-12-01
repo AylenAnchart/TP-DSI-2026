@@ -40,8 +40,8 @@ public final class FormatoCsvDonantes {
             throw error(numeroLinea, "se esperaban " + COLUMNAS + " columnas y hay " + campos.size());
         }
         try {
-            TipoDonante tipo = TipoDonante.valueOf(campos.get(0).trim().toUpperCase(Locale.ROOT));
-            TipoDocumento tipoDoc = TipoDocumento.valueOf(campos.get(1).trim().toUpperCase(Locale.ROOT));
+            TipoDonante tipo = valor(TipoDonante.class, campos.get(0), "tipo de persona", numeroLinea);
+            TipoDocumento tipoDoc = valor(TipoDocumento.class, campos.get(1), "tipo de documento", numeroLinea);
             String nombre = campos.get(3).trim();
             if (nombre.isEmpty()) {
                 throw error(numeroLinea, "falta el nombre o razón social");
@@ -57,6 +57,19 @@ public final class FormatoCsvDonantes {
             }
             throw error(numeroLinea, e.getMessage());
         }
+    }
+
+    /** "tipo de persona inválido: MARCIANA (HUMANA o JURIDICA)" en vez del mensaje interno de Enum.valueOf. */
+    private static <E extends Enum<E>> E valor(Class<E> tipo, String texto, String campo, int linea) {
+        String v = texto.trim().toUpperCase(Locale.ROOT);
+        for (E e : tipo.getEnumConstants()) {
+            if (e.name().equals(v)) {
+                return e;
+            }
+        }
+        List<String> validos = java.util.Arrays.stream(tipo.getEnumConstants()).map(Enum::name).toList();
+        String opciones = validos.size() == 2 ? validos.get(0) + " o " + validos.get(1) : String.join(", ", validos);
+        throw error(linea, campo + " inválido: " + texto.trim() + " (" + opciones + ")");
     }
 
     private static ReglaDeNegocioException error(int linea, String detalle) {
