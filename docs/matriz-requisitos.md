@@ -143,3 +143,11 @@ parcial · ❌ no implementado (decisión explícita, ver
 | 15 | El error de un DNI con letras no mostraba el valor (y "1234abc5678" se aceptaba como 12345678) | Se muestra lo ingresado; las letras no se descartan en silencio | `DonanteTest` |
 | — | Con JDK 23+ el broker no arranca | `maven-enforcer-plugin` [21,23) y control en `iniciar.sh`/`.ps1` | verificado con un rango forzado |
 | 10 | Se aceptaban donantes de 0 años | **Decisión del equipo:** sólo mayores de 18 (Ley 25.326); un menor dona a través de un adulto registrado. La edición de datos tampoco puede saltarse la regla | `DonanteTest` |
+
+## Pruebas exploratorias (01/12/2026)
+
+| # | Hallazgo | Corrección | Prueba |
+|---|---|---|---|
+| 1 | Un donante o una entidad dados de baja seguían pudiendo iniciar sesión | La baja en Donaciones bloquea todas las cuentas de esa referencia (`POST /api/usuarios/bajas`); si Autenticación falla, la baja se revierte. Por ese camino sólo se bloquean cuentas de donantes y entidades, ni siquiera un admin puede bloquear administración o choferes | `CasosDeUsoUsuariosTest`, `BajaDeCuentasTest`; **en vivo** sobre una base existente |
+| 2 | Una entidad dada de baja con entregas en curso seguía entrando en la planificación de rutas | **Decisión del equipo:** se rechaza la baja ("La entidad tiene N entregas en curso: reasigná esas donaciones o devolvelas al depósito…") | `BajaDeEntidadConEntregasTest`; **en vivo**: rechazo, devolución al depósito y baja |
+| 3 | Una contraseña de más de 72 bytes daba "password cannot be more than 72 bytes" | Límite de 72 bytes en `PoliticaClaves` con mensaje en español (la ñ y las tildes cuentan doble) | `PoliticaClavesTest`; en vivo |
