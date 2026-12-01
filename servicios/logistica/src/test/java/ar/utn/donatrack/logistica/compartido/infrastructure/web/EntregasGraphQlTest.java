@@ -71,6 +71,17 @@ class EntregasGraphQlTest {
         assertThat(filtro.getValue().desde()).isEqualTo(Instant.parse("2026-11-01T00:00:00Z"));
     }
 
+    /** Informe de pruebas (problema 7): una fecha inválida en el filtro devolvía INTERNAL_ERROR sin detalle. */
+    @Test
+    void unaFechaInvalidaEsUnErrorDeValidacionLegible() {
+        graphQl.document("{ entregas(filtro: { desde: \"ayer\" }) { total } }")
+                .execute()
+                .errors().satisfy(errores -> assertThat(errores).singleElement().satisfies(e -> {
+                    assertThat(e.getErrorType()).isEqualTo(org.springframework.graphql.execution.ErrorType.BAD_REQUEST);
+                    assertThat(e.getMessage()).contains("desde").contains("ISO-8601");
+                }));
+    }
+
     @Test
     void sinFiltroUsaLosValoresPorDefecto() {
         when(consultas.buscarEntregas(any(), anyInt(), anyInt())).thenReturn(new Pagina<>(List.of(), 0, 0, 20));
