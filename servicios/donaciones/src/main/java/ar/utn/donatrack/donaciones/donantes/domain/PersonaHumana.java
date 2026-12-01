@@ -35,9 +35,10 @@ public class PersonaHumana extends Donante {
     public static PersonaHumana registrar(UUID id, String nombre, String apellido, Integer edad, Documento documento,
                                          Genero genero, Direccion direccion, MediosContacto contacto, Instant ahora) {
         Textos.requerido(apellido, "apellido");
-        if (edad == null || edad < 0 || edad > 120) {
-            throw new ReglaDeNegocioException("La edad es obligatoria y debe estar entre 0 y 120");
+        if (edad == null) {
+            throw new ReglaDeNegocioException("La edad es obligatoria");
         }
+        validarEdad(edad);
         if (genero == null) {
             throw new ReglaDeNegocioException("El campo 'género' es obligatorio");
         }
@@ -45,6 +46,18 @@ public class PersonaHumana extends Donante {
             throw new ReglaDeNegocioException("La dirección es obligatoria");
         }
         return new PersonaHumana(id, nombre, apellido, edad, documento, genero, direccion, contacto, true, ahora, ahora, null, false);
+    }
+
+    /**
+     * Decisión del equipo (Ley 25.326, datos personales de menores): las personas donantes son mayores de
+     * edad. Un menor dona a través de un adulto registrado; un "consentimiento" con una casilla no prueba nada.
+     */
+    public static final int EDAD_MINIMA = 18;
+
+    private static void validarEdad(int edad) {
+        if (edad < EDAD_MINIMA || edad > 120) {
+            throw new ReglaDeNegocioException("Para registrarte como donante tenés que tener entre " + EDAD_MINIMA + " y 120 años");
+        }
     }
 
     /** Alta desde el histórico (CSV): sólo los datos mínimos para identificar y contactar. */
@@ -62,6 +75,7 @@ public class PersonaHumana extends Donante {
         this.nombre = Textos.requerido(nombre, "nombre");
         this.apellido = apellido == null ? this.apellido : apellido.trim();
         if (edad != null) {
+            validarEdad(edad); // antes se cambiaba sin validar: una edición podía saltarse la regla
             this.edad = edad;
         }
         if (genero != null) {

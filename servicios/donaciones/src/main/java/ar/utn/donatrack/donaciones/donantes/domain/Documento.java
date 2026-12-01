@@ -8,10 +8,13 @@ public record Documento(TipoDocumento tipo, String numero) {
         if (tipo == null || numero == null || numero.isBlank()) {
             throw new ReglaDeNegocioException("El documento requiere tipo y número");
         }
+        String ingresado = numero.trim();
         if (tipo != TipoDocumento.PASAPORTE) {
-            numero = numero.replaceAll("[^0-9]", "");
+            // Sólo se quitan separadores habituales (12.345.678, 30-12345678-9): una letra NO se descarta en
+            // silencio ("1234abc5678" no puede convertirse en el DNI válido 12345678).
+            numero = ingresado.matches("[0-9.\\-\\s]+") ? ingresado.replaceAll("[^0-9]", "") : "";
         } else {
-            numero = numero.trim().toUpperCase();
+            numero = ingresado.toUpperCase();
         }
         boolean valido = switch (tipo) {
             case DNI, LE, LC -> numero.matches("\\d{6,9}");
@@ -19,7 +22,7 @@ public record Documento(TipoDocumento tipo, String numero) {
             case PASAPORTE -> numero.matches("[A-Z0-9]{5,15}");
         };
         if (!valido) {
-            throw new ReglaDeNegocioException("Número de " + tipo + " inválido: " + numero);
+            throw new ReglaDeNegocioException("Número de " + tipo + " inválido: " + ingresado); // lo que escribió la persona
         }
     }
 }
