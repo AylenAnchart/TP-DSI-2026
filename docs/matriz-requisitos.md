@@ -130,3 +130,16 @@ parcial · ❌ no implementado (decisión explícita, ver
 | 6 | Período de ranking inválido → 500 | Fecha o período mal formado → 400 que explica el formato, en todos los servicios | `ErroresSin500Test` |
 | 7 | GraphQL: fecha inválida → `INTERNAL_ERROR` | `ErroresGraphQl`: las excepciones de dominio llegan con su tipo (`BAD_REQUEST`...) y su mensaje | `EntregasGraphQlTest` |
 | 8 | CSV: email repetido sin contarse, mensaje con detalle interno, formato desparejo | Gana la primera fila y las repetidas son error; tipos inválidos explicados ("HUMANA o JURIDICA"); todo error con "Línea N:" | `ProcesarImportacionTest`, `FormatoCsvDonantesTest` |
+| 9 | El chofer iniciaba hoy una ruta de mañana | **Decisión del equipo:** se permite adelantarla sólo con confirmación; el diálogo muestra la fecha y Logística exige `adelantar=true` | `DominioLogisticaTest`, `CasosDeUsoLogisticaTest`, `AdelantoDeRutaTest` |
+
+## Informe de pruebas funcionales · tanda 3
+
+| # | Hallazgo | Corrección | Prueba |
+|---|---|---|---|
+| 11 | Un cambio de nombre por CSV no llegaba a Incentivos | Evento `DonanteActualizado` por el outbox (importación y edición de contacto) → Incentivos actualiza el perfil | `ProcesarDonanteActualizadoTest`, `ProcesarImportacionTest`, `ActualizarContactoDonanteTest`, `TiposMensajeTest`; **en vivo**: el nombre llega a Incentivos en 2 s |
+| 12 | El bloqueo por rate limiting era texto plano | Navegador: página con el estilo del sitio y enlace para volver; JavaScript: Problem Details | `LimiteSolicitudesIntegracionTest`; en vivo |
+| 13 | "1 donaciones" (y "1 coincidencias", "1 rutas", "+1 fotos más"...) | Singular en el gráfico, listados y contadores | en vivo |
+| 14 | "… ya viaja" con varios bienes | "Tu donación (…) ya viaja" / "Tus donaciones (…) ya viajan" | `AvisoInicioDeRutaTest` |
+| 15 | El error de un DNI con letras no mostraba el valor (y "1234abc5678" se aceptaba como 12345678) | Se muestra lo ingresado; las letras no se descartan en silencio | `DonanteTest` |
+| — | Con JDK 23+ el broker no arranca | `maven-enforcer-plugin` [21,23) y control en `iniciar.sh`/`.ps1` | verificado con un rango forzado |
+| 10 | Se aceptaban donantes de 0 años | **Decisión del equipo:** sólo mayores de 18 (Ley 25.326); un menor dona a través de un adulto registrado. La edición de datos tampoco puede saltarse la regla | `DonanteTest` |
