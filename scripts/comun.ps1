@@ -47,8 +47,21 @@ function Iniciar-Componente($c) {
 
 function Detener-Componente([string]$nombre) {
     $id = Get-PidComponente $nombre
-    if (Test-ProcesoVivo $id) { Stop-Process -Id $id -Force -ErrorAction SilentlyContinue }
+    # taskkill /T: mata el ÁRBOL. Stop-Process sólo mataba el java.exe de Logística y dejaba vivo su
+    # mongod.exe embebido, con la base tomada: el arranque siguiente de Logística fallaba.
+    if (Test-ProcesoVivo $id) { & taskkill.exe /PID $id /T /F 2>&1 | Out-Null }
     Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $script:DirPids "$nombre.pid")
+}
+
+# mongod.exe que quedaron huérfanos de una versión anterior de este script (su padre ya no existe, así
+# que /T no los alcanza). Se reconocen por la base de ESTE proyecto en su línea de comando.
+function Detener-MongodHuerfanos {
+    Get-CimInstance Win32_Process -Filter "Name = 'mongod.exe'" -ErrorAction SilentlyContinue |
+        Where-Object { $_.CommandLine -match 'data[\\/]logistica[\\/]mongo' } |
+        ForEach-Object {
+            & taskkill.exe /PID $_.ProcessId /T /F 2>&1 | Out-Null
+            Write-Host "Detenido mongod huérfano (PID $($_.ProcessId))"
+        }
 }
 
 # Log en JSON (mismo formato ECS que los servicios) para que Alloy/Loki lo muestren en Grafana.
