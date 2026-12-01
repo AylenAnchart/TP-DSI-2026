@@ -76,4 +76,31 @@
             <scope>test</scope>
         </dependency>
     </dependencies>
+
+    <build>
+        <plugins>
+            <!-- Con JDK 23+ compila, pero el broker Artemis falla al ARRANCAR ("getSubject is not supported"):
+                 mejor cortar acá, con un mensaje claro, que con un error lejano en tiempo de ejecución. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-enforcer-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>version-de-java</id>
+                        <goals>
+                            <goal>enforce</goal>
+                        </goals>
+                        <configuration>
+                            <rules>
+                                <requireJavaVersion>
+                                    <version>[21,23)</version>
+                                    <message>DonaTrack necesita JDK 21 o 22 (con 23+ el broker Artemis no arranca). Configurá JAVA_HOME con un JDK 21.</message>
+                                </requireJavaVersion>
+                            </rules>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
 </project>

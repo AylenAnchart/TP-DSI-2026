@@ -13,6 +13,14 @@ $ErrorActionPreference = "Stop"
 Set-Location $Raiz
 New-Item -ItemType Directory -Force -Path "$Raiz\logs" | Out-Null
 
+# JDK 21 o 22: con 23+ todo compila, pero el broker Artemis falla al arrancar ("getSubject is not supported").
+$versionJava = (& $Java -version 2>&1 | Select-Object -First 1).ToString()
+if ($versionJava -match '"(\d+)' -and ([int]$Matches[1] -lt 21 -or [int]$Matches[1] -ge 23)) {
+    Write-Host "DonaTrack necesita JDK 21 o 22 y se encontró: $versionJava" -ForegroundColor Red
+    Write-Host "Configurá JAVA_HOME con un JDK 21 (con 23+ el broker Artemis no arranca)." -ForegroundColor Red
+    exit 1
+}
+
 $componentes = Get-Componentes
 
 $faltaAlguno = $componentes | Where-Object { -not (Test-Path $_.jar) }

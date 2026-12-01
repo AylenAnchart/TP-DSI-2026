@@ -9,6 +9,14 @@ source "$(dirname "$0")/comun.sh"
 cd "$RAIZ"
 mkdir -p logs
 
+# JDK 21 o 22: con 23+ todo compila, pero el broker Artemis falla al arrancar ("getSubject is not supported").
+VERSION_JAVA=$("$JAVA" -version 2>&1 | head -n1)
+if [[ $VERSION_JAVA =~ \"([0-9]+) ]] && (( BASH_REMATCH[1] < 21 || BASH_REMATCH[1] >= 23 )); then
+  echo "DonaTrack necesita JDK 21 o 22 y se encontró: $VERSION_JAVA" >&2
+  echo "Configurá JAVA_HOME con un JDK 21 (con 23+ el broker Artemis no arranca)." >&2
+  exit 1
+fi
+
 RECOMPILAR=0; VIGILANTE=1
 for a in "$@"; do
   case "$a" in --recompilar) RECOMPILAR=1 ;; --sin-vigilante) VIGILANTE=0 ;; esac
