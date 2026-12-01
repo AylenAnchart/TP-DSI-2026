@@ -121,3 +121,12 @@ parcial · ❌ no implementado (decisión explícita, ver
 | 3 | Dos donantes con el mismo DNI (o CUIT) | Chequeo en el alta y en la importación CSV (una consulta por lote) + índice único en la base | `DocumentoUnicoTest`, `ProcesarImportacionTest`, `AltaAntesDeCuentaRemotaJpaTest` |
 | 4 | Peso o volumen negativos | `@Positive` en la API y regla en el dominio (`Segmentador`) | `SegmentadorTest` |
 | — | `detener.ps1` dejaba vivo el `mongod` de Logística | `taskkill /T` (árbol de procesos) y limpieza de `mongod` huérfanos | manual (PowerShell) |
+
+## Informe de pruebas funcionales · tanda 2
+
+| # | Hallazgo | Corrección | Prueba |
+|---|---|---|---|
+| 5 | Texto más largo que su columna → 500 | `@Size` alineado con cada columna (400 con el campo) + red de seguridad: violación de la base → 409 sin detalles internos, en todos los servicios | `DonacionesApiIntegracionTest`, `ErroresSin500Test` |
+| 6 | Período de ranking inválido → 500 | Fecha o período mal formado → 400 que explica el formato, en todos los servicios | `ErroresSin500Test` |
+| 7 | GraphQL: fecha inválida → `INTERNAL_ERROR` | `ErroresGraphQl`: las excepciones de dominio llegan con su tipo (`BAD_REQUEST`...) y su mensaje | `EntregasGraphQlTest` |
+| 8 | CSV: email repetido sin contarse, mensaje con detalle interno, formato desparejo | Gana la primera fila y las repetidas son error; tipos inválidos explicados ("HUMANA o JURIDICA"); todo error con "Línea N:" | `ProcesarImportacionTest`, `FormatoCsvDonantesTest` |
