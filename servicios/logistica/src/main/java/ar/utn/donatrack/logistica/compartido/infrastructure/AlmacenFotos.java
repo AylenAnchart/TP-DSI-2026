@@ -1,25 +1,23 @@
 package ar.utn.donatrack.logistica.compartido.infrastructure;
 
 import ar.utn.donatrack.contratos.errores.ReglaDeNegocioException;
+import ar.utn.donatrack.soporte.archivos.FormatoImagen;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 
 /** Fotos de las entregas recibidas. En producción: object storage (S3/GCS) + CDN. */
 @Component
 public class AlmacenFotos {
 
-    private static final Map<String, String> TIPOS = Map.of("image/jpeg", ".jpg", "image/png", ".png", "image/webp", ".webp");
     private static final long MAXIMO_BYTES = 5 * 1024 * 1024;
     private final Path directorio;
 
@@ -27,25 +25,38 @@ public class AlmacenFotos {
         this.directorio = Files.createDirectories(Path.of(directorio)).toAbsolutePath().normalize();
     }
 
+    private record Validado(byte[] contenido, FormatoImagen formato) {
+    }
+
     public List<String> guardar(List<MultipartFile> archivos) {
         List<String> urls = new ArrayList<>();
         if (archivos == null) {
             return urls;
         }
+        List<Validado> validados = new ArrayList<>();
         for (MultipartFile a : archivos) {
             if (a == null || a.isEmpty()) {
                 continue;
             }
-            String extension = TIPOS.get(a.getContentType());
-            if (extension == null) {
-                throw new ReglaDeNegocioException("Formato de imagen no soportado (usá JPG, PNG o WEBP)");
-            }
             if (a.getSize() > MAXIMO_BYTES) {
                 throw new ReglaDeNegocioException("Cada imagen debe pesar menos de 5 MB");
             }
-            String nombre = UUID.randomUUID() + extension;
-            try (InputStream in = a.getInputStream()) {
-                Files.copy(in, directorio.resolve(nombre));
+            byte[] contenido;
+            try {
+                contenido = a.getBytes();
+            } catch (IOException e) {
+                throw new IllegalStateException("No se pudo leer la imagen", e);
+            }
+            // El formato lo decide el CONTENIDO (magic bytes), no el Content-Type que declara el cliente.
+            FormatoImagen formato = FormatoImagen.detectar(contenido)
+                    .orElseThrow(() -> new ReglaDeNegocioException("El archivo no es una imagen JPG, PNG o WEBP"));
+            validados.add(new Validado(contenido, formato));
+        }
+        // Se escribe recién cuando TODAS son válidas: una foto falsa no deja publicadas a las anteriores.
+        for (Validado v : validados) {
+            String nombre = UUID.randomUUID() + v.formato().extension();
+            try {
+                Files.write(directorio.resolve(nombre), v.contenido());
             } catch (IOException e) {
                 throw new IllegalStateException("No se pudo guardar la imagen", e);
             }
