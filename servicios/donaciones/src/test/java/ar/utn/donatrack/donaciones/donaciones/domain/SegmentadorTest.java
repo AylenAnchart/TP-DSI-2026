@@ -91,6 +91,20 @@ class SegmentadorTest {
                 .isInstanceOf(ReglaDeNegocioException.class);
     }
 
+    /** Informe de pruebas (problema 4): un peso de -5 kg llegaba a Logística y alteraba la carga de los camiones. */
+    @Test
+    void elPesoYElVolumenDeclaradosDebenSerPositivos() {
+        assertThatThrownBy(() -> segmentar(List.of(
+                new BienDeclarado("Silla", SILLAS.id(), 2, "unidades", null, EstadoUso.NUEVO, null, -5.0, null))))
+                .isInstanceOf(ReglaDeNegocioException.class).hasMessageContaining("peso");
+        assertThatThrownBy(() -> segmentar(List.of(
+                new BienDeclarado("Silla", SILLAS.id(), 2, "unidades", null, EstadoUso.NUEVO, null, null, 0.0))))
+                .isInstanceOf(ReglaDeNegocioException.class).hasMessageContaining("volumen");
+        // Sin declarar sigue permitido: se estima.
+        assertThat(segmentar(List.of(
+                new BienDeclarado("Silla", SILLAS.id(), 2, "unidades", null, EstadoUso.NUEVO, null, null, null)))).hasSize(1);
+    }
+
     @Test
     void unaSubcategoriaInexistenteEsRechazada() {
         assertThatThrownBy(() -> segmentar(List.of(

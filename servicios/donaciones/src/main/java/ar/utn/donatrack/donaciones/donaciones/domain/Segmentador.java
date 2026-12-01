@@ -65,6 +65,14 @@ public class Segmentador {
         if (b.cantidad() <= 0) {
             throw new ReglaDeNegocioException("La cantidad de '" + b.descripcion() + "' debe ser mayor a cero");
         }
+        // Opcionales (si faltan se estiman), pero si se declaran tienen que ser reales: Logística los usa
+        // para calcular la carga de los camiones.
+        if (b.pesoKg() != null && b.pesoKg() <= 0) {
+            throw new ReglaDeNegocioException("El peso de '" + b.descripcion() + "' debe ser mayor a cero");
+        }
+        if (b.volumenM3() != null && b.volumenM3() <= 0) {
+            throw new ReglaDeNegocioException("El volumen de '" + b.descripcion() + "' debe ser mayor a cero");
+        }
         if (categoria.perecedera()) {
             if (b.fechaVencimiento() == null) {
                 throw new ReglaDeNegocioException("'" + b.descripcion() + "' es perecedero: ingresá la fecha de vencimiento");

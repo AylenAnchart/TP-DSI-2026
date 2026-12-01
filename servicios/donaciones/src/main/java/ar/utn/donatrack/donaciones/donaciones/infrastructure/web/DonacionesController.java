@@ -72,7 +72,8 @@ class DonacionesController {
     }
 
     record BienRequest(@NotBlank String descripcion, @NotNull UUID subcategoriaId, @Positive int cantidad, String unidad,
-                       LocalDate fechaVencimiento, EstadoUso estadoUso, String fotoUrl, Double pesoKg, Double volumenM3) {
+                       LocalDate fechaVencimiento, EstadoUso estadoUso, String fotoUrl,
+                       @Positive Double pesoKg, @Positive Double volumenM3) {
         BienDeclarado aDominio() {
             return new BienDeclarado(descripcion, subcategoriaId, cantidad, unidad, fechaVencimiento, estadoUso, fotoUrl,
                     pesoKg, volumenM3);
