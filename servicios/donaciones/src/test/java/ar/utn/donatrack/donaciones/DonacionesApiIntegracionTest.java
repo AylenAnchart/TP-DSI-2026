@@ -154,6 +154,22 @@ class DonacionesApiIntegracionTest {
     }
 
     @Test
+    void unTextoMasLargoQueSuColumnaEsUn400ConElCampoYNoUn500() throws Exception {
+        // Informe de pruebas (problema 5): 5000 caracteres de descripción daban 500 ("Value too long for column").
+        String donanteId = registrarDonante("largo" + UUID.randomUUID() + "@mail.com");
+        String carga = """
+                {"donanteId":"%s","descripcionGeneral":"%s",
+                 "bienes":[{"descripcion":"%s","subcategoriaId":"%s","cantidad":1,"estadoUso":"NUEVO"}]}"""
+                .formatted(donanteId, "g".repeat(1001), "d".repeat(5000), sillas.id());
+        String r = mvc.perform(post("/api/donaciones").with(admin()).contentType(MediaType.APPLICATION_JSON).content(carga))
+                .andExpect(status().isBadRequest())
+                .andReturn().getResponse().getContentAsString();
+        JsonNode errores = json.readTree(r).get("errores");
+        assertThat(errores.has("bienes[0].descripcion")).isTrue();
+        assertThat(errores.has("descripcionGeneral")).isTrue();
+    }
+
+    @Test
     void lasReglasDeNegocioSeDevuelvenComo422ConDetalle() throws Exception {
         String donanteId = registrarDonante("beto" + UUID.randomUUID() + "@mail.com");
         String carga = """

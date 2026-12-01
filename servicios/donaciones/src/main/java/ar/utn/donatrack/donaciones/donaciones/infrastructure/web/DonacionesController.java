@@ -20,6 +20,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.CacheControl;
@@ -71,8 +72,8 @@ class DonacionesController {
         this.fotos = fotos;
     }
 
-    record BienRequest(@NotBlank String descripcion, @NotNull UUID subcategoriaId, @Positive int cantidad, String unidad,
-                       LocalDate fechaVencimiento, EstadoUso estadoUso, String fotoUrl,
+    record BienRequest(@NotBlank @Size(max = 500) String descripcion, @NotNull UUID subcategoriaId, @Positive int cantidad,
+                       @Size(max = 255) String unidad, LocalDate fechaVencimiento, EstadoUso estadoUso, @Size(max = 255) String fotoUrl,
                        @Positive Double pesoKg, @Positive Double volumenM3) {
         BienDeclarado aDominio() {
             return new BienDeclarado(descripcion, subcategoriaId, cantidad, unidad, fechaVencimiento, estadoUso, fotoUrl,
@@ -80,13 +81,13 @@ class DonacionesController {
         }
     }
 
-    record CargaRequest(@NotNull UUID donanteId, String descripcionGeneral, @NotEmpty List<@Valid BienRequest> bienes) {
+    record CargaRequest(@NotNull UUID donanteId, @Size(max = 1000) String descripcionGeneral, @NotEmpty List<@Valid BienRequest> bienes) {
     }
 
-    record CambioEstadoRequest(@NotNull EstadoDonacion estado, String motivo) {
+    record CambioEstadoRequest(@NotNull EstadoDonacion estado, @Size(max = 1000) String motivo) {
     }
 
-    record ActualizarRequest(String descripcionGeneral) {
+    record ActualizarRequest(@Size(max = 1000) String descripcionGeneral) {
     }
 
     record BienVista(String descripcion, int cantidad, String fotoUrl) {
@@ -141,7 +142,7 @@ class DonacionesController {
 
     @PatchMapping("/api/donaciones/{id}")
     @Transactional
-    DonacionVista actualizar(@PathVariable UUID id, @RequestBody ActualizarRequest req) {
+    DonacionVista actualizar(@PathVariable UUID id, @Valid @RequestBody ActualizarRequest req) {
         return DonacionVista.de(actualizar.ejecutar(id, req.descripcionGeneral()));
     }
 
