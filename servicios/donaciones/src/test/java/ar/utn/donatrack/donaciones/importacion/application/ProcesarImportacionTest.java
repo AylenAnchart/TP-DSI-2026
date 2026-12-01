@@ -24,11 +24,30 @@ class ProcesarImportacionTest {
     private final EnMemoria.CuentasFalsas cuentas = new EnMemoria.CuentasFalsas();
     private final EnMemoria.NotificadorFalso notificador = new EnMemoria.NotificadorFalso();
 
+    private final EnMemoria.EventosFalsos eventos = new EnMemoria.EventosFalsos();
+
     private Importacion importar(List<String> lineas) {
         Importacion imp = new IniciarImportacion(importaciones, reloj).ejecutar("donantes.csv");
         return new ProcesarImportacion(importaciones, donantes, cuentas,
-                new AltaDeCuenta(cuentas, notificador, new Enlaces("http://front")), EnMemoria.SIN_TRANSACCION, reloj)
+                new AltaDeCuenta(cuentas, notificador, new Enlaces("http://front")), eventos, EnMemoria.SIN_TRANSACCION, reloj)
                 .ejecutar(imp.id(), lineas.iterator());
+    }
+
+    /** Informe de pruebas (problema 11): el nombre actualizado por CSV tiene que llegar a Incentivos. */
+    @Test
+    void actualizarUnDonantePorCsvLoAvisaAIncentivos() {
+        importar(List.of("TipoPersona,TipoDoc,Documento,Nombre,Email,Telefono",
+                "HUMANA,DNI,12345678,Ana Pérez,ana@mail.com,"));
+        eventos.publicados.clear();
+
+        importar(List.of("TipoPersona,TipoDoc,Documento,Nombre,Email,Telefono",
+                "HUMANA,DNI,12345678,Ana Pérez Actualizada,ana@mail.com,+54 11 2222-2222"));
+
+        assertThat(eventos.publicados).singleElement()
+                .isInstanceOfSatisfying(ar.utn.donatrack.contratos.eventos.EventosDonaciones.DonanteActualizado.class, e -> {
+                    assertThat(e.donante().nombre()).isEqualTo("Ana Pérez Actualizada");
+                    assertThat(e.donante().telefono()).isEqualTo("+54 11 2222-2222");
+                });
     }
 
     @Test

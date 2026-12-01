@@ -6,6 +6,7 @@ import ar.utn.donatrack.contratos.notificaciones.Destinatario;
 import ar.utn.donatrack.contratos.notificaciones.SolicitudNotificacion;
 import ar.utn.donatrack.incentivos.misiones.application.ProcesarDonacionEntregada;
 import ar.utn.donatrack.incentivos.misiones.application.ProcesarDonacionRegistrada;
+import ar.utn.donatrack.incentivos.misiones.application.ProcesarDonanteActualizado;
 import ar.utn.donatrack.incentivos.misiones.application.Puertos;
 import ar.utn.donatrack.incentivos.misiones.domain.InsigniaObtenida;
 import ar.utn.donatrack.incentivos.misiones.domain.PerfilDonante;
@@ -100,12 +101,15 @@ class ReceptorEventosDonaciones {
 
     private final ProcesarDonacionRegistrada registrada;
     private final ProcesarDonacionEntregada entregada;
+    private final ProcesarDonanteActualizado donanteActualizado;
     private final org.springframework.jms.support.converter.MessageConverter conversor;
 
     ReceptorEventosDonaciones(ProcesarDonacionRegistrada registrada, ProcesarDonacionEntregada entregada,
+                              ProcesarDonanteActualizado donanteActualizado,
                               org.springframework.jms.support.converter.MessageConverter conversor) {
         this.registrada = registrada;
         this.entregada = entregada;
+        this.donanteActualizado = donanteActualizado;
         this.conversor = conversor;
     }
 
@@ -117,6 +121,7 @@ class ReceptorEventosDonaciones {
         switch (evento) {
             case EventosDonaciones.DonacionRegistrada e -> registrada.ejecutar(e);
             case EventosDonaciones.DonacionEntregada e -> entregada.ejecutar(e);
+            case EventosDonaciones.DonanteActualizado e -> donanteActualizado.ejecutar(e);
             default -> LoggerFactory.getLogger(getClass()).warn("Evento ignorado: {}", evento);
         }
     }

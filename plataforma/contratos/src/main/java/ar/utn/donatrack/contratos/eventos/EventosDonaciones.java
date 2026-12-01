@@ -28,4 +28,12 @@ public final class EventosDonaciones {
 
     public record DonacionEntregada(UUID donacionId, UUID donanteId, UUID entidadId, Instant entregadaEn) {
     }
+
+    /**
+     * Cambiaron los datos del donante (nombre por importación, contacto por la administración o la propia
+     * persona). Incentivos mantiene una proyección del perfil: sin este evento quedaba desactualizada hasta la
+     * próxima donación (ranking con el nombre viejo, avisos al teléfono viejo).
+     */
+    public record DonanteActualizado(DonanteResumen donante, Instant actualizadoEn) {
+    }
 }

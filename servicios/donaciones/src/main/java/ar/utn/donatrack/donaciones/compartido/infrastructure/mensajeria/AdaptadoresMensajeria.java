@@ -44,4 +44,9 @@ class PublicadorEventosPorCola implements PublicadorEventos {
     public void donacionEntregada(EventosDonaciones.DonacionEntregada evento) {
         colas.publicar(Colas.INCENTIVOS_DESDE_DONACIONES, evento);
     }
+
+    @Override
+    public void donanteActualizado(EventosDonaciones.DonanteActualizado evento) {
+        colas.publicar(Colas.INCENTIVOS_DESDE_DONACIONES, evento); // misma cola y mismo outbox: orden garantizado
+    }
 }

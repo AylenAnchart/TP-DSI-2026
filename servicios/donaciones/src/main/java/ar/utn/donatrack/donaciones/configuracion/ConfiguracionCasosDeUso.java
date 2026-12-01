@@ -154,8 +154,8 @@ public class ConfiguracionCasosDeUso {
     }
 
     @Bean
-    ActualizarContactoDonante actualizarContactoDonante(DonanteRepositorio r) {
-        return new ActualizarContactoDonante(r);
+    ActualizarContactoDonante actualizarContactoDonante(DonanteRepositorio r, PublicadorEventos ev, Clock reloj) {
+        return new ActualizarContactoDonante(r, ev, reloj);
     }
 
     @Bean
@@ -336,8 +336,8 @@ public class ConfiguracionCasosDeUso {
 
     @Bean
     ProcesarImportacion procesarImportacion(ImportacionRepositorio i, DonanteRepositorio d, ServicioCuentas c,
-                                            AltaDeCuenta a, Transaccion t, Clock reloj) {
-        return new ProcesarImportacion(i, d, c, a, t, reloj);
+                                            AltaDeCuenta a, PublicadorEventos ev, Transaccion t, Clock reloj) {
+        return new ProcesarImportacion(i, d, c, a, ev, t, reloj);
     }
 
     @Bean

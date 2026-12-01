@@ -30,7 +30,7 @@ class ProcesadorImportacionAsincronicoTest {
         EnMemoria.CuentasFalsas cuentas = new EnMemoria.CuentasFalsas();
         ProcesarImportacion procesar = new ProcesarImportacion(importaciones, new EnMemoria.Donantes(), cuentas,
                 new AltaDeCuenta(cuentas, new EnMemoria.NotificadorFalso(), new Enlaces("http://front")),
-                EnMemoria.SIN_TRANSACCION, reloj);
+                new EnMemoria.EventosFalsos(), EnMemoria.SIN_TRANSACCION, reloj);
         Importacion imp = new IniciarImportacion(importaciones, reloj).ejecutar("donantes.csv");
 
         new ProcesadorImportacionAsincronico(procesar, new FallarImportacion(importaciones, reloj))

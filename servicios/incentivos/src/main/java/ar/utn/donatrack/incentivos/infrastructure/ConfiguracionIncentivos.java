@@ -5,6 +5,7 @@ import ar.utn.donatrack.incentivos.misiones.application.ActualizarPreferencias;
 import ar.utn.donatrack.incentivos.misiones.application.AplicadorProgreso;
 import ar.utn.donatrack.incentivos.misiones.application.ConsultasIncentivos;
 import ar.utn.donatrack.incentivos.misiones.application.ProcesarDonacionEntregada;
+import ar.utn.donatrack.incentivos.misiones.application.ProcesarDonanteActualizado;
 import ar.utn.donatrack.incentivos.misiones.application.ProcesarDonacionRegistrada;
 import ar.utn.donatrack.incentivos.misiones.application.Puertos;
 import ar.utn.donatrack.incentivos.misiones.domain.CatalogoMisiones;
@@ -46,6 +47,11 @@ public class ConfiguracionIncentivos {
     ProcesarDonacionEntregada procesarDonacionEntregada(ActividadRepositorio a, Repositorios.PerfilRepositorio p,
                                                         AplicadorProgreso ap) {
         return new ProcesarDonacionEntregada(a, p, ap);
+    }
+
+    @Bean
+    ProcesarDonanteActualizado procesarDonanteActualizado(Repositorios.PerfilRepositorio p) {
+        return new ProcesarDonanteActualizado(p);
     }
 
     @Bean

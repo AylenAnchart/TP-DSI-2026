@@ -19,6 +19,7 @@ public final class TiposMensaje {
             "notificacion.solicitada", SolicitudNotificacion.class,
             "donacion.registrada", EventosDonaciones.DonacionRegistrada.class,
             "donacion.entregada", EventosDonaciones.DonacionEntregada.class,
+            "donante.actualizado", EventosDonaciones.DonanteActualizado.class,
             "entrega.planificada", EventosLogistica.EntregaPlanificada.class,
             "ruta.iniciada", EventosLogistica.RutaIniciada.class,
             "entrega.realizada", EventosLogistica.EntregaRealizada.class,

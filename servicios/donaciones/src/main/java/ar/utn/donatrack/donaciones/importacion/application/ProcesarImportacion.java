@@ -2,10 +2,13 @@ package ar.utn.donatrack.donaciones.importacion.application;
 
 import ar.utn.donatrack.contratos.errores.RecursoNoEncontradoException;
 import ar.utn.donatrack.contratos.errores.ReglaDeNegocioException;
+import ar.utn.donatrack.contratos.eventos.EventosDonaciones;
 import ar.utn.donatrack.contratos.notificaciones.Destinatario;
 import ar.utn.donatrack.donaciones.compartido.application.AltaDeCuenta;
+import ar.utn.donatrack.donaciones.compartido.application.PublicadorEventos;
 import ar.utn.donatrack.donaciones.compartido.application.ServicioCuentas;
 import ar.utn.donatrack.donaciones.compartido.application.Transaccion;
+import ar.utn.donatrack.donaciones.donaciones.application.ResumenDonante;
 import ar.utn.donatrack.donaciones.donantes.domain.Documento;
 import ar.utn.donatrack.donaciones.donantes.domain.Donante;
 import ar.utn.donatrack.donaciones.donantes.domain.DonanteRepositorio;
@@ -50,15 +53,18 @@ public class ProcesarImportacion {
     private final DonanteRepositorio donantes;
     private final ServicioCuentas cuentas;
     private final AltaDeCuenta altaDeCuenta;
+    private final PublicadorEventos eventos;
     private final Transaccion transaccion;
     private final Clock reloj;
 
     public ProcesarImportacion(ImportacionRepositorio importaciones, DonanteRepositorio donantes,
-                               ServicioCuentas cuentas, AltaDeCuenta altaDeCuenta, Transaccion transaccion, Clock reloj) {
+                               ServicioCuentas cuentas, AltaDeCuenta altaDeCuenta, PublicadorEventos eventos,
+                               Transaccion transaccion, Clock reloj) {
         this.importaciones = importaciones;
         this.donantes = donantes;
         this.cuentas = cuentas;
         this.altaDeCuenta = altaDeCuenta;
+        this.eventos = eventos;
         this.transaccion = transaccion;
         this.reloj = reloj;
     }
@@ -136,6 +142,7 @@ public class ProcesarImportacion {
                     .forEach(d -> duenoDelDocumento.put(d.documento(), d.id()));
 
             List<Donante> aGuardar = new ArrayList<>();
+            List<Donante> actualizados = new ArrayList<>();
             List<ServicioCuentas.NuevaCuenta> nuevasCuentas = new ArrayList<>();
             Map<String, Donante> porEmailGuardado = new LinkedHashMap<>();
             for (FilaDonante f : porEmail.values()) {
@@ -151,6 +158,7 @@ public class ProcesarImportacion {
                     duenoDelDocumento.put(doc, d.id());
                     if (existentes.containsKey(f.email())) {
                         contadores[1]++;
+                        actualizados.add(d);
                     } else {
                         contadores[0]++;
                     }
@@ -166,6 +174,9 @@ public class ProcesarImportacion {
                 }
             }
             donantes.guardarTodos(aGuardar);
+            // Incentivos proyecta nombre y contacto: los cambios del CSV le llegan por el outbox, en esta misma transacción.
+            actualizados.forEach(d -> eventos.donanteActualizado(
+                    new EventosDonaciones.DonanteActualizado(ResumenDonante.de(d), reloj.instant())));
             if (!nuevasCuentas.isEmpty()) {
                 for (ServicioCuentas.CuentaCreada c : cuentas.crearEnLote(nuevasCuentas)) {
                     if (c.creada() && c.tokenActivacion() != null) {
