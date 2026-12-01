@@ -37,6 +37,10 @@ public class RegistrarPersonaHumana {
         if (donantes.existeEmail(c.contacto().email())) {
             throw new ReglaDeNegocioException("Ya existe una persona donante con el email " + c.contacto().email());
         }
+        if (donantes.existeDocumento(c.documento())) {
+            throw new ReglaDeNegocioException("Ya existe una persona donante con ese documento ("
+                    + c.documento().tipo() + " " + c.documento().numero() + ")");
+        }
         PersonaHumana persona = PersonaHumana.registrar(UUID.randomUUID(), c.nombre(), c.apellido(), c.edad(),
                 c.documento(), c.genero(), c.direccion(), c.contacto(), reloj.instant());
         persona.aceptarDifusionLogros(c.aceptaDifusionLogros());

@@ -53,6 +53,14 @@ public final class EnMemoria {
             return datos.values().stream().filter(d -> es.contains(d.email())).toList();
         }
         public boolean existeEmail(String e) { return buscarPorEmail(e).isPresent(); }
+        public boolean existeDocumento(ar.utn.donatrack.donaciones.donantes.domain.Documento doc) {
+            return doc != null && datos.values().stream().anyMatch(d -> doc.equals(d.documento()));
+        }
+        public int consultasPorDocumentos;
+        public List<Donante> buscarPorDocumentos(Collection<ar.utn.donatrack.donaciones.donantes.domain.Documento> docs) {
+            consultasPorDocumentos++;
+            return datos.values().stream().filter(d -> docs.contains(d.documento())).toList();
+        }
         public void guardar(Donante d) { datos.put(d.id(), d); }
         public void guardarTodos(Collection<? extends Donante> ds) { ds.forEach(this::guardar); }
         public Pagina<Donante> listar(String t, int p, int s) { return new Pagina<>(List.copyOf(datos.values()), p, s, datos.size()); }

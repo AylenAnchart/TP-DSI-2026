@@ -20,10 +20,14 @@ import ar.utn.donatrack.donaciones.importacion.domain.ImportacionRepositorio;
 
 import java.time.Clock;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -117,13 +121,26 @@ public class ProcesarImportacion {
             filas.forEach(f -> porEmail.put(f.email(), f)); // si el email se repite en el archivo, gana la última fila
             Map<String, Donante> existentes = donantes.buscarPorEmails(porEmail.keySet()).stream()
                     .collect(Collectors.toMap(Donante::email, Function.identity()));
+            // Dueño de cada documento: los que ya están en la base (una consulta por lote) y, a medida que se
+            // procesan, los de este mismo archivo. Un documento no puede quedar en dos donantes.
+            Map<Documento, UUID> duenoDelDocumento = new HashMap<>();
+            donantes.buscarPorDocumentos(documentosValidos(porEmail.values()))
+                    .forEach(d -> duenoDelDocumento.put(d.documento(), d.id()));
 
             List<Donante> aGuardar = new ArrayList<>();
             List<ServicioCuentas.NuevaCuenta> nuevasCuentas = new ArrayList<>();
             Map<String, Donante> porEmailGuardado = new LinkedHashMap<>();
             for (FilaDonante f : porEmail.values()) {
                 try {
+                    Documento doc = new Documento(f.tipoDocumento(), f.documento());
+                    UUID propio = existentes.containsKey(f.email()) ? existentes.get(f.email()).id() : null;
+                    UUID dueno = duenoDelDocumento.get(doc);
+                    if (dueno != null && !dueno.equals(propio)) {
+                        throw new ReglaDeNegocioException("Línea " + f.numeroLinea() + ": ya existe una persona donante con ese documento ("
+                                + doc.tipo() + " " + doc.numero() + ")");
+                    }
                     Donante d = existentes.containsKey(f.email()) ? actualizar(existentes.get(f.email()), f) : crear(f);
+                    duenoDelDocumento.put(doc, d.id());
                     if (existentes.containsKey(f.email())) {
                         contadores[1]++;
                     } else {
@@ -150,6 +167,19 @@ public class ProcesarImportacion {
         bienvenidas.forEach(b -> altaDeCuenta.enviarBienvenida(b.destinatario(), b.token()));
         imp.registrarLote(contadores[0], contadores[1], errores, leidas);
         importaciones.guardar(imp);
+    }
+
+    /** Los documentos bien formados del lote (los inválidos se reportan después, como error de su fila). */
+    private static Set<Documento> documentosValidos(Collection<FilaDonante> filas) {
+        Set<Documento> docs = new HashSet<>();
+        for (FilaDonante f : filas) {
+            try {
+                docs.add(new Documento(f.tipoDocumento(), f.documento()));
+            } catch (RuntimeException e) {
+                // fila inválida: su error se informa al procesarla
+            }
+        }
+        return docs;
     }
 
     private Donante crear(FilaDonante f) {

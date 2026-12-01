@@ -27,8 +27,12 @@ class ConsentimientoDifusionTest {
             new AltaDeCuenta(new EnMemoria.CuentasFalsas(), new EnMemoria.NotificadorFalso(), new Enlaces("http://front")),
             Clock.fixed(AHORA, ZoneOffset.UTC));
 
+    private static final java.util.concurrent.atomic.AtomicInteger DNI = new java.util.concurrent.atomic.AtomicInteger();
+
     private static RegistrarPersonaHumana.Comando lucia(boolean aceptaDifusion) {
-        return new RegistrarPersonaHumana.Comando("Lucía", "Gómez", 28, new Documento(TipoDocumento.DNI, "35123456"),
+        // DNI distinto por alta: dos personas no pueden compartir documento (DocumentoUnicoTest).
+        String dni = String.valueOf(35_000_000 + DNI.incrementAndGet());
+        return new RegistrarPersonaHumana.Comando("Lucía", "Gómez", 28, new Documento(TipoDocumento.DNI, dni),
                 Genero.FEMENINO, direccion(),
                 new MediosContacto("lucia-" + UUID.randomUUID() + "@mail.com", null, null, MedioNotificacion.EMAIL),
                 "Segura123!", aceptaDifusion);

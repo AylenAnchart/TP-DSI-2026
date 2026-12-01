@@ -39,6 +39,8 @@ import java.util.UUID;
 @Entity
 @Table(name = "donantes", indexes = {
         @Index(name = "ux_donantes_email", columnList = "email", unique = true),
+        // Segunda barrera (además del chequeo en el alta): dos altas simultáneas no pasan las dos.
+        @Index(name = "ux_donantes_documento", columnList = "tipoDocumento,numeroDocumento", unique = true),
         @Index(name = "ix_donantes_nombre", columnList = "nombreVisible"),
         @Index(name = "ix_donantes_interaccion", columnList = "activo,ultimaInteraccion")})
 public class DonanteJpa {

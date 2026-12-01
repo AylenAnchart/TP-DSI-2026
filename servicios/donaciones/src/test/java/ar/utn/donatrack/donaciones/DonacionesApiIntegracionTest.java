@@ -83,11 +83,14 @@ class DonacionesApiIntegracionTest {
         });
     }
 
+    /** DNI distinto por alta: dos donantes no pueden compartir documento (DocumentoUnicoTest). */
+    private static final java.util.concurrent.atomic.AtomicInteger DNI = new java.util.concurrent.atomic.AtomicInteger(30_000_000);
+
     private String registrarDonante(String email) throws Exception {
         String body = """
-                {"nombre":"Ana","apellido":"Pérez","edad":34,"tipoDocumento":"DNI","numeroDocumento":"30123456",
+                {"nombre":"Ana","apellido":"Pérez","edad":34,"tipoDocumento":"DNI","numeroDocumento":"%d",
                  "genero":"FEMENINO","direccion":{"calle":"Medrano","altura":"951","localidad":"CABA"},
-                 "contacto":{"email":"%s"}}""".formatted(email);
+                 "contacto":{"email":"%s"}}""".formatted(DNI.incrementAndGet(), email);
         String r = mvc.perform(post("/api/donantes/humanas").with(admin()).contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();

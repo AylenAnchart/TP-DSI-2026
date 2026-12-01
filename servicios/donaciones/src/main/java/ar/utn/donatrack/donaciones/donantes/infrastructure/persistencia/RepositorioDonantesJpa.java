@@ -1,8 +1,10 @@
 package ar.utn.donatrack.donaciones.donantes.infrastructure.persistencia;
 
 import ar.utn.donatrack.donaciones.compartido.domain.Pagina;
+import ar.utn.donatrack.donaciones.donantes.domain.Documento;
 import ar.utn.donatrack.donaciones.donantes.domain.Donante;
 import ar.utn.donatrack.donaciones.donantes.domain.DonanteRepositorio;
+import ar.utn.donatrack.donaciones.donantes.domain.TipoDocumento;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -25,6 +27,10 @@ interface DonanteJpaRepository extends JpaRepository<DonanteJpa, UUID> {
     List<DonanteJpa> findByEmailIn(Collection<String> emails);
 
     boolean existsByEmail(String email);
+
+    boolean existsByTipoDocumentoAndNumeroDocumento(TipoDocumento tipo, String numero);
+
+    List<DonanteJpa> findByNumeroDocumentoIn(Collection<String> numeros);
 
     List<DonanteJpa> findByActivoTrueAndUltimaInteraccionBefore(Instant limite);
 
@@ -71,6 +77,23 @@ class RepositorioDonantesJpa implements DonanteRepositorio {
     @Transactional(readOnly = true)
     public boolean existeEmail(String email) {
         return jpa.existsByEmail(email);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public boolean existeDocumento(Documento documento) {
+        return documento != null && jpa.existsByTipoDocumentoAndNumeroDocumento(documento.tipo(), documento.numero());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Donante> buscarPorDocumentos(Collection<Documento> documentos) {
+        if (documentos.isEmpty()) {
+            return List.of();
+        }
+        // Una consulta por número; el tipo se filtra en memoria (pocos falsos positivos: mismo número, otro tipo).
+        return jpa.findByNumeroDocumentoIn(documentos.stream().map(Documento::numero).distinct().toList()).stream()
+                .map(DonanteJpa::aDominio).filter(d -> documentos.contains(d.documento())).toList();
     }
 
     @Override

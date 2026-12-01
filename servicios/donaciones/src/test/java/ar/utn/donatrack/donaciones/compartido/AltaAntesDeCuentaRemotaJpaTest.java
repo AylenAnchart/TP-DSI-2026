@@ -26,6 +26,7 @@ import java.util.UUID;
 
 import static ar.utn.donatrack.donaciones.Fixtures.AHORA;
 import static ar.utn.donatrack.donaciones.Fixtures.direccion;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
@@ -46,8 +47,15 @@ class AltaAntesDeCuentaRemotaJpaTest {
     @Autowired
     PlatformTransactionManager tm;
 
+    private static final java.util.concurrent.atomic.AtomicInteger DNI = new java.util.concurrent.atomic.AtomicInteger(20_000_000);
+
+    /** DNI propio por persona: así cada test prueba UNA sola restricción (email o documento), no las dos a la vez. */
     private static PersonaHumana persona(String email) {
-        return PersonaHumana.registrar(UUID.randomUUID(), "Ana", "Pérez", 30, new Documento(TipoDocumento.DNI, "12345678"),
+        return persona(email, String.valueOf(DNI.incrementAndGet()));
+    }
+
+    private static PersonaHumana persona(String email, String dni) {
+        return PersonaHumana.registrar(UUID.randomUUID(), "Ana", "Pérez", 30, new Documento(TipoDocumento.DNI, dni),
                 Genero.FEMENINO, direccion(), new MediosContacto(email, null, null, MedioNotificacion.EMAIL), AHORA);
     }
 
@@ -61,7 +69,22 @@ class AltaAntesDeCuentaRemotaJpaTest {
         new TransactionTemplate(tm).executeWithoutResult(s -> donantes.guardar(persona(email)));
 
         new TransactionTemplate(tm).executeWithoutResult(s -> {
-            assertThatThrownBy(() -> donantes.guardar(persona(email))).isInstanceOf(DataIntegrityViolationException.class);
+            assertThatThrownBy(() -> donantes.guardar(persona(email))).isInstanceOf(DataIntegrityViolationException.class)
+                    .satisfies(e -> assertThat(e.getMessage()).containsIgnoringCase("ux_donantes_email"));
+            s.setRollbackOnly();
+        });
+    }
+
+    /** Informe de pruebas (problema 3): la base también impide dos donantes con el mismo documento. */
+    @Test
+    void laBaseRechazaDosDonantesConElMismoDocumento() {
+        String dni = String.valueOf(DNI.incrementAndGet());
+        new TransactionTemplate(tm).executeWithoutResult(s -> donantes.guardar(persona("a-" + UUID.randomUUID() + "@mail.com", dni)));
+
+        new TransactionTemplate(tm).executeWithoutResult(s -> {
+            assertThatThrownBy(() -> donantes.guardar(persona("b-" + UUID.randomUUID() + "@mail.com", dni)))
+                    .isInstanceOf(DataIntegrityViolationException.class)
+                    .satisfies(e -> assertThat(e.getMessage()).containsIgnoringCase("ux_donantes_documento"));
             s.setRollbackOnly();
         });
     }

@@ -18,6 +18,12 @@ public interface DonanteRepositorio {
 
     boolean existeEmail(String email);
 
+    /** Mismo tipo y número (DNI, CUIT...): una persona no puede registrarse dos veces con otro email. */
+    boolean existeDocumento(Documento documento);
+
+    /** Una sola consulta para un lote de la importación (sin N+1). */
+    List<Donante> buscarPorDocumentos(Collection<Documento> documentos);
+
     void guardar(Donante donante);
 
     void guardarTodos(Collection<? extends Donante> donantes);

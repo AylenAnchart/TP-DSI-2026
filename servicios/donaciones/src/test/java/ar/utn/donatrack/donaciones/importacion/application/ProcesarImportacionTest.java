@@ -88,7 +88,38 @@ class ProcesarImportacionTest {
         assertThat(r.filasProcesadas()).isEqualTo(20_000);
         int lotes = 20_000 / ProcesarImportacion.TAMANIO_LOTE;
         assertThat(donantes.consultasPorEmails).isEqualTo(lotes);
+        assertThat(donantes.consultasPorDocumentos).isEqualTo(lotes); // el chequeo de DNI tampoco es fila por fila
         assertThat(cuentas.llamadasLote).isEqualTo(lotes);
+    }
+
+    // Informe de pruebas (problema 3): el documento tiene que ser único también al importar.
+
+    @Test
+    void unaFilaNuevaConElDocumentoDeOtroDonanteEsUnErrorDeEsaFila() {
+        importar(List.of("TipoPersona,TipoDoc,Documento,Nombre,Email,Telefono",
+                "HUMANA,DNI,12345678,Ana Pérez,ana@mail.com,"));
+        Importacion r = importar(List.of("TipoPersona,TipoDoc,Documento,Nombre,Email,Telefono",
+                "HUMANA,DNI,12345678,Otra Persona,otra@mail.com,",
+                "HUMANA,DNI,87654321,Beto Ruiz,beto@mail.com,"));
+
+        assertThat(r.creados()).isEqualTo(1);
+        assertThat(r.conError()).isEqualTo(1);
+        assertThat(r.errores()).singleElement().satisfies(e -> {
+            assertThat(e.linea()).isEqualTo(2);
+            assertThat(e.mensaje()).contains("documento");
+        });
+        assertThat(donantes.datos).hasSize(2);
+    }
+
+    @Test
+    void dosFilasDelArchivoConElMismoDocumentoYDistintoEmailNoCreanDosDonantes() {
+        Importacion r = importar(List.of("TipoPersona,TipoDoc,Documento,Nombre,Email,Telefono",
+                "HUMANA,DNI,12345678,Ana Pérez,ana@mail.com,",
+                "HUMANA,DNI,12345678,Ana Duplicada,ana2@mail.com,"));
+
+        assertThat(r.creados()).isEqualTo(1);
+        assertThat(r.errores()).extracting(Importacion.ErrorFila::linea).containsExactly(3);
+        assertThat(donantes.datos).hasSize(1);
     }
 
     @Test
