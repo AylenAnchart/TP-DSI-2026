@@ -35,6 +35,25 @@ interface DonacionJpaRepository extends JpaRepository<DonacionJpa, UUID>, JpaSpe
     List<Object[]> contarPorEntidad(@Param("estado") EstadoDonacion estado, @Param("desde") Instant desde);
 
     List<DonacionJpa> findByEstadoAndEntregadaEnAfterOrderByEntregadaEnDesc(EstadoDonacion estado, Instant desde, Pageable p);
+
+    long countByEntidadIdAndEstadoIn(UUID entidadId, Collection<EstadoDonacion> estados);
+}
+
+/** Adaptador del puerto de beneficiarias: entregas todavía no recibidas por una entidad. */
+@Repository
+@Transactional(readOnly = true)
+class EntregasEnCursoJpa implements ar.utn.donatrack.donaciones.beneficiarias.application.EntregasEnCurso {
+
+    private final DonacionJpaRepository jpa;
+
+    EntregasEnCursoJpa(DonacionJpaRepository jpa) {
+        this.jpa = jpa;
+    }
+
+    @Override
+    public long deEntidad(UUID entidadId) {
+        return jpa.countByEntidadIdAndEstadoIn(entidadId, EstadoDonacion.entregaEnCurso());
+    }
 }
 
 @Repository

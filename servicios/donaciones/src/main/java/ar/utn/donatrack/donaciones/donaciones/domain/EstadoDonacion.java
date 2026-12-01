@@ -42,6 +42,11 @@ public enum EstadoDonacion {
         return this == EN_DEPOSITO || this == ASIGNADA || this == LISTA_PARA_ENTREGAR || this == ENTREGA_FALLIDA;
     }
 
+    /** Asignada a una entidad pero todavía no recibida: una entidad en esta situación no puede darse de baja. */
+    public static Set<EstadoDonacion> entregaEnCurso() {
+        return EnumSet.of(ASIGNADA, LISTA_PARA_ENTREGAR, EN_TRASLADO, ENTREGA_FALLIDA);
+    }
+
     public String etiqueta() {
         return etiqueta;
     }

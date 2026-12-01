@@ -16,6 +16,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -108,8 +109,62 @@ class CasosDeUsoUsuariosTest {
         assertThat(repositorio.buscarPorEmail("ana@mail.com")).get().extracting(Usuario::nombre).isEqualTo("Ana Actualizada");
     }
 
+    // Pruebas exploratorias: un donante o una entidad dados de baja seguían pudiendo iniciar sesión.
+
+    private void conCuenta(String email, Rol rol, String referencia) {
+        new RegistrarUsuario(repositorio, hasheador, secretos, reloj)
+                .ejecutar(new NuevoUsuario(email, "Nombre", rol, null, referencia, "Donar2026"));
+    }
+
+    @Test
+    void laBajaImpideIngresarConTodasLasCuentasDeEsaReferencia() {
+        conCuenta("comedor@mail.com", Rol.BENEFICIARIA, "entidad-1");
+        conCuenta("direccion@mail.com", Rol.BENEFICIARIA, "entidad-1"); // una entidad puede tener varios emails
+        conCuenta("otra@mail.com", Rol.BENEFICIARIA, "entidad-2");
+
+        int bajas = new DarDeBajaCuentas(repositorio).ejecutar("entidad-1", Set.of("ROLE_SERVICIO"));
+
+        assertThat(bajas).isEqualTo(2);
+        IniciarSesion login = new IniciarSesion(repositorio, hasheador, emisor);
+        for (String email : List.of("comedor@mail.com", "direccion@mail.com")) {
+            assertThatThrownBy(() -> login.ejecutar(email, "Donar2026")).hasMessageContaining("baja");
+        }
+        assertThat(login.ejecutar("otra@mail.com", "Donar2026")).isNotNull();
+    }
+
+    @Test
+    void unServicioNoPuedeDarDeBajaCuentasDeAdministracion() {
+        conCuenta("admin@mail.com", Rol.ADMIN, "ref-admin");
+
+        assertThatThrownBy(() -> new DarDeBajaCuentas(repositorio).ejecutar("ref-admin", Set.of("ROLE_SERVICIO")))
+                .isInstanceOf(ar.utn.donatrack.contratos.errores.OperacionNoPermitidaException.class);
+        assertThat(new IniciarSesion(repositorio, hasheador, emisor).ejecutar("admin@mail.com", "Donar2026")).isNotNull();
+    }
+
+    /** En la verificación en vivo, un admin bloqueó su propia cuenta por este camino: la app quedaba sin administración. */
+    @Test
+    void niSiquieraUnAdminPuedeDarDeBajaCuentasDeAdministracionOChoferes() {
+        conCuenta("admin@mail.com", Rol.ADMIN, "ref-admin");
+        conCuenta("chofer@mail.com", Rol.CHOFER, "ref-chofer");
+
+        for (String ref : List.of("ref-admin", "ref-chofer")) {
+            assertThatThrownBy(() -> new DarDeBajaCuentas(repositorio).ejecutar(ref, Set.of("ROLE_ADMIN")))
+                    .isInstanceOf(ar.utn.donatrack.contratos.errores.OperacionNoPermitidaException.class);
+        }
+        assertThat(new IniciarSesion(repositorio, hasheador, emisor).ejecutar("admin@mail.com", "Donar2026")).isNotNull();
+    }
+
+    @Test
+    void unaReferenciaSinCuentasNoHaceNada() {
+        assertThat(new DarDeBajaCuentas(repositorio).ejecutar("nadie", Set.of("ROLE_SERVICIO"))).isZero();
+    }
+
     static class RepositorioEnMemoria implements UsuarioRepositorio {
         private final Map<String, Usuario> porEmail = new HashMap<>();
+
+        public List<Usuario> buscarPorReferencia(String referencia) {
+            return porEmail.values().stream().filter(u -> referencia.equals(u.referencia())).toList();
+        }
 
         public Optional<Usuario> buscarPorEmail(String email) {
             return Optional.ofNullable(porEmail.get(email.trim().toLowerCase()));

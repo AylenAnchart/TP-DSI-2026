@@ -152,6 +152,8 @@ public final class EnMemoria {
             llamadasLote++;
             return cs.stream().map(this::crear).toList();
         }
+        public final List<String> bajas = new ArrayList<>();
+        public void darDeBaja(String referencia) { bajas.add(referencia); }
     }
 
     public static class EventosFalsos implements PublicadorEventos {

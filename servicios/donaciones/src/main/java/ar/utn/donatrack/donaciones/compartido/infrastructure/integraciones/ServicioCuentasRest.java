@@ -29,6 +29,12 @@ public class ServicioCuentasRest implements ServicioCuentas {
         return r.stream().map(x -> new CuentaCreada(x.email(), x.creado(), x.tokenActivacion())).toList();
     }
 
+    @Override
+    public void darDeBaja(String referencia) {
+        ErroresRemotos.invocar("autenticación", () ->
+                cliente.post().uri("/api/usuarios/bajas").body(java.util.Map.of("referencia", referencia)).retrieve().toBodilessEntity());
+    }
+
     record RespuestaAlta(String usuarioId, String email, boolean creado, String tokenActivacion) {
     }
 }

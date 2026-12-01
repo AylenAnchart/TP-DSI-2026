@@ -1,5 +1,6 @@
 package ar.utn.donatrack.autenticacion.usuarios.infrastructure.web;
 
+import ar.utn.donatrack.autenticacion.usuarios.application.DarDeBajaCuentas;
 import ar.utn.donatrack.autenticacion.usuarios.application.NuevoUsuario;
 import ar.utn.donatrack.autenticacion.usuarios.application.RegistrarUsuario;
 import ar.utn.donatrack.autenticacion.usuarios.application.RegistrarUsuariosEnLote;
@@ -32,10 +33,25 @@ class UsuariosController {
 
     private final RegistrarUsuario registrarUsuario;
     private final RegistrarUsuariosEnLote registrarEnLote;
+    private final DarDeBajaCuentas darDeBaja;
 
-    UsuariosController(RegistrarUsuario registrarUsuario, RegistrarUsuariosEnLote registrarEnLote) {
+    UsuariosController(RegistrarUsuario registrarUsuario, RegistrarUsuariosEnLote registrarEnLote, DarDeBajaCuentas darDeBaja) {
         this.registrarUsuario = registrarUsuario;
         this.registrarEnLote = registrarEnLote;
+        this.darDeBaja = darDeBaja;
+    }
+
+    record BajaRequest(@NotBlank String referencia) {
+    }
+
+    record BajaRealizada(int cuentas) {
+    }
+
+    /** Donaciones avisa la baja de un donante o una entidad: sus cuentas dejan de poder ingresar. */
+    @PostMapping("/bajas")
+    @Transactional
+    BajaRealizada darDeBaja(@Valid @RequestBody BajaRequest req, Authentication auth) {
+        return new BajaRealizada(darDeBaja.ejecutar(req.referencia(), autoridades(auth)));
     }
 
     record NuevoUsuarioRequest(@NotBlank @Email String email, @NotBlank String nombre, @NotNull Rol rol,

@@ -68,8 +68,18 @@ public class Usuario {
             case ACTIVO -> { }
             case PENDIENTE_ACTIVACION -> throw new ReglaDeNegocioException(
                     "Tu cuenta todavía no está activa: revisá tu correo para activarla");
-            case BLOQUEADO -> throw new ReglaDeNegocioException("La cuenta está bloqueada");
+            case BLOQUEADO -> throw new ReglaDeNegocioException("Esta cuenta fue dada de baja o está bloqueada");
         }
+    }
+
+    /**
+     * La persona o entidad fue dada de baja en Donaciones (Ley 25.326): no puede volver a ingresar. Usa
+     * BLOQUEADO (ver EstadoUsuario) y también invalida un token de activación pendiente.
+     */
+    public void darDeBaja() {
+        this.estado = EstadoUsuario.BLOQUEADO;
+        this.tokenActivacionHash = null;
+        this.tokenActivacionExpira = null;
     }
 
     public void activar(String tokenHashRecibido, String nuevaClaveHash, Instant ahora) {

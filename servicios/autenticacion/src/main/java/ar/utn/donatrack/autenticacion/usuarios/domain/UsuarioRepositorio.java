@@ -9,6 +9,9 @@ public interface UsuarioRepositorio {
 
     Optional<Usuario> buscarPorEmail(String email);
 
+    /** Todas las cuentas de un donante o una entidad (una entidad puede tener varios emails). */
+    List<Usuario> buscarPorReferencia(String referencia);
+
     Optional<Usuario> buscarPorHashActivacion(String hash);
 
     List<Usuario> buscarPorEmails(Collection<String> emails);

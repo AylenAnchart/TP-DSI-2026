@@ -9,6 +9,9 @@ public interface ServicioCuentas {
 
     List<CuentaCreada> crearEnLote(List<NuevaCuenta> cuentas);
 
+    /** Da de baja todas las cuentas del donante o la entidad (referencia = su id): ya no pueden ingresar. */
+    void darDeBaja(String referencia);
+
     /** @param clave null → la cuenta queda pendiente de activación y se devuelve un token. */
     record NuevaCuenta(String email, String nombre, String rol, String perfil, String referencia, String clave) {
     }

@@ -23,6 +23,11 @@ class RepositorioUsuariosJpa implements UsuarioRepositorio {
     }
 
     @Override
+    public List<Usuario> buscarPorReferencia(String referencia) {
+        return jpa.findByReferencia(referencia).stream().map(UsuarioJpa::aDominio).toList();
+    }
+
+    @Override
     public Optional<Usuario> buscarPorHashActivacion(String hash) {
         return jpa.findByTokenActivacionHash(hash).map(UsuarioJpa::aDominio);
     }

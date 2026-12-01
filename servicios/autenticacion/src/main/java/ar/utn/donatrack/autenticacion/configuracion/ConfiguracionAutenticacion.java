@@ -1,6 +1,7 @@
 package ar.utn.donatrack.autenticacion.configuracion;
 
 import ar.utn.donatrack.autenticacion.usuarios.application.ActivarCuenta;
+import ar.utn.donatrack.autenticacion.usuarios.application.DarDeBajaCuentas;
 import ar.utn.donatrack.autenticacion.usuarios.application.EmisorTokens;
 import ar.utn.donatrack.autenticacion.usuarios.application.EmitirTokenServicio;
 import ar.utn.donatrack.autenticacion.usuarios.application.GeneradorSecretos;
@@ -69,6 +70,11 @@ public class ConfiguracionAutenticacion {
     @Bean
     RegistrarUsuariosEnLote registrarUsuariosEnLote(UsuarioRepositorio r, GeneradorSecretos s, Clock reloj) {
         return new RegistrarUsuariosEnLote(r, s, reloj);
+    }
+
+    @Bean
+    DarDeBajaCuentas darDeBajaCuentas(UsuarioRepositorio r) {
+        return new DarDeBajaCuentas(r);
     }
 
     @Bean

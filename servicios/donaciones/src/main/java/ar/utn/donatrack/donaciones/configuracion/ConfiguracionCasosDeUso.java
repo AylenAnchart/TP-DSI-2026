@@ -159,8 +159,8 @@ public class ConfiguracionCasosDeUso {
     }
 
     @Bean
-    DarDeBajaDonante darDeBajaDonante(DonanteRepositorio r) {
-        return new DarDeBajaDonante(r);
+    DarDeBajaDonante darDeBajaDonante(DonanteRepositorio r, ServicioCuentas cuentas) {
+        return new DarDeBajaDonante(r, cuentas);
     }
 
     @Bean
@@ -191,8 +191,9 @@ public class ConfiguracionCasosDeUso {
     }
 
     @Bean
-    DarDeBajaEntidad darDeBajaEntidad(EntidadRepositorio e, NecesidadRepositorio n) {
-        return new DarDeBajaEntidad(e, n);
+    DarDeBajaEntidad darDeBajaEntidad(EntidadRepositorio e, NecesidadRepositorio n, ServicioCuentas cuentas,
+                                      ar.utn.donatrack.donaciones.beneficiarias.application.EntregasEnCurso entregas) {
+        return new DarDeBajaEntidad(e, n, cuentas, entregas);
     }
 
     @Bean

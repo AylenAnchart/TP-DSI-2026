@@ -16,4 +16,6 @@ interface UsuarioJpaRepository extends JpaRepository<UsuarioJpa, UUID> {
     List<UsuarioJpa> findByEmailIn(Collection<String> emails);
 
     boolean existsByEmail(String email);
+
+    List<UsuarioJpa> findByReferencia(String referencia);
 }
