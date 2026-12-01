@@ -59,10 +59,28 @@ public class RegistrarInicioDeRuta {
 
         Map<UUID, List<Donacion>> porDonante = enRuta.stream()
                 .collect(Collectors.groupingBy(Donacion::donanteId, LinkedHashMap::new, Collectors.toList()));
-        porDonante.forEach((donanteId, lista) -> donantes.buscar(donanteId).ifPresent(dn ->
-                notificador.notificar(dn.comoDestinatario(), "Tu donación salió hacia su destino",
-                        "¡Gracias " + dn.nombreVisible() + "! " + describir(lista) + " ya viaja en el camión "
-                                + evento.patente() + ". Seguilo en el mapa: " + enlaces.seguimientoDonante(), "RUTA_INICIADA")));
+        porDonante.forEach((donanteId, lista) -> donantes.buscar(donanteId).ifPresent(dn -> {
+            Aviso aviso = avisoDonante(dn.nombreVisible(), lista.stream().map(Donacion::descripcionCorta).toList(),
+                    evento.patente(), enlaces.seguimientoDonante());
+            notificador.notificar(dn.comoDestinatario(), aviso.asunto(), aviso.mensaje(), "RUTA_INICIADA");
+        }));
+    }
+
+    record Aviso(String asunto, String mensaje) {
+    }
+
+    /**
+     * El sujeto es "tu donación" / "tus donaciones" y el detalle va entre paréntesis: con el bien como sujeto
+     * ("100 paquetes ... ya viaja", "Sillas, Frazadas ya viaja") la concordancia fallaba.
+     */
+    static Aviso avisoDonante(String nombre, List<String> descripciones, String patente, String urlSeguimiento) {
+        boolean varias = descripciones.size() > 1;
+        String detalle = varias
+                ? String.join(", ", descripciones.subList(0, descripciones.size() - 1)) + " y " + descripciones.get(descripciones.size() - 1)
+                : descripciones.get(0);
+        return new Aviso(varias ? "Tus donaciones salieron hacia su destino" : "Tu donación salió hacia su destino",
+                "¡Gracias " + nombre + "! " + (varias ? "Tus donaciones (" : "Tu donación (") + detalle + ") ya "
+                        + (varias ? "viajan" : "viaja") + " en el camión " + patente + ". Seguilo en el mapa: " + urlSeguimiento);
     }
 
     private static String describir(List<Donacion> lista) {
