@@ -1,6 +1,7 @@
 package ar.utn.donatrack.incentivos.ranking.application;
 
 import ar.utn.donatrack.contratos.errores.RecursoNoEncontradoException;
+import ar.utn.donatrack.contratos.errores.ReglaDeNegocioException;
 import ar.utn.donatrack.incentivos.misiones.domain.InsigniaObtenida;
 import ar.utn.donatrack.incentivos.misiones.domain.PerfilDonante;
 import ar.utn.donatrack.incentivos.misiones.domain.Repositorios;
@@ -35,8 +36,14 @@ public class Rankings {
         this.reloj = reloj;
     }
 
-    /** Calcula y PERSISTE el ranking del período (idempotente: reemplaza si ya existía). */
+    /**
+     * Calcula y PERSISTE el ranking del período (idempotente: reemplaza si ya existía). Un mes que todavía
+     * no empezó no tiene ranking: generarlo dejaba un ranking vacío primero en el historial.
+     */
     public RankingMensual generar(YearMonth periodo) {
+        if (periodo.isAfter(YearMonth.now(reloj))) {
+            throw new ReglaDeNegocioException("No se puede generar el ranking de " + periodo + ": ese mes todavía no empezó");
+        }
         RankingMensual r = calcular(periodo);
         rankings.guardar(r);
         return r;
@@ -61,9 +68,14 @@ public class Rankings {
                 .orElseThrow(() -> new RecursoNoEncontradoException("Ranking", periodo));
     }
 
-    /** Podio destacado en la aplicación: el último ranking cerrado (o el actual si no hay). */
+    /**
+     * Podio destacado en la aplicación: el último ranking CERRADO, es decir de un mes anterior al actual
+     * (o el actual en vivo si no hay ninguno). Ignora el mes en curso y cualquier período futuro.
+     */
     public RankingMensual destacado() {
-        return rankings.historial().stream().findFirst().orElseGet(this::actual);
+        YearMonth mesActual = YearMonth.now(reloj);
+        return rankings.historial().stream().filter(r -> r.periodo().isBefore(mesActual))
+                .findFirst().orElseGet(this::actual);
     }
 
     private RankingMensual calcular(YearMonth periodo) {
