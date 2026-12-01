@@ -111,3 +111,13 @@ parcial · ❌ no implementado (decisión explícita, ver
 | Panel del donante (7) distinto de su listado (6): cada servicio sembraba su propia historia | Historia demo única en `contratos/DatosDemo.HISTORIA` | `HistoriaDemoTest`; en vivo, 7 = 7 y 295 bienes |
 | La hora del GPS del chofer decía "04:10" a las 16:10 (Chrome: `es-AR` en 12 h sin "p. m.") | `DonaTrack.hora`/`horaCorta` en 24 h y hora argentina | `donatrack.test.mjs` |
 | "1 unidades", "1 misiones", "1 paradas", "lote(s)" | singular en `Donacion.descripcionCorta` y `@fmt.cantidad` | `DescripcionCortaTest`, `FormatoCantidadTest`, `MetricasPublicasTest` |
+
+## Informe de pruebas funcionales (30/11/2026) · tanda 1
+
+| # | Hallazgo | Corrección | Prueba |
+|---|---|---|---|
+| 1 | Un ranking de un mes futuro ocultaba el podio público | No se genera el ranking de un mes que no empezó; el podio muestra el último mes **cerrado** | `RankingsPeriodoTest` |
+| 2 | Las fotos se validaban con el `Content-Type` del cliente | El formato se decide por el contenido (magic bytes PNG/JPEG/WEBP), en Donaciones y Logística | `FormatoImagenTest`, `AlmacenFotosTest` (×2) |
+| 3 | Dos donantes con el mismo DNI (o CUIT) | Chequeo en el alta y en la importación CSV (una consulta por lote) + índice único en la base | `DocumentoUnicoTest`, `ProcesarImportacionTest`, `AltaAntesDeCuentaRemotaJpaTest` |
+| 4 | Peso o volumen negativos | `@Positive` en la API y regla en el dominio (`Segmentador`) | `SegmentadorTest` |
+| — | `detener.ps1` dejaba vivo el `mongod` de Logística | `taskkill /T` (árbol de procesos) y limpieza de `mongod` huérfanos | manual (PowerShell) |
