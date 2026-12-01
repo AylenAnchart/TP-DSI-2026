@@ -54,6 +54,19 @@ public class Ruta {
                 List.of(), ahora);
     }
 
+    /**
+     * Una ruta se inicia en su fecha (o después, si viene atrasada). Adelantarla está permitido, pero sólo
+     * si el chofer lo confirma explícitamente: sin eso, las donaciones pasaban a "En traslado" un día antes
+     * de lo planificado sin que nadie lo decidiera.
+     */
+    public void exigirFechaParaIniciar(LocalDate hoy, boolean adelantoConfirmado) {
+        if (hoy.isBefore(fecha) && !adelantoConfirmado) {
+            throw new ReglaDeNegocioException("Esta ruta está planificada para el "
+                    + fecha.format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy"))
+                    + ": para iniciarla antes, confirmá el adelanto");
+        }
+    }
+
     public void iniciar(Instant ahora) {
         if (estado != EstadoRuta.PLANIFICADA) {
             throw new ReglaDeNegocioException("La ruta ya fue iniciada o finalizada");

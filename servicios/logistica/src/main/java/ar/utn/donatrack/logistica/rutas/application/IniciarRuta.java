@@ -12,6 +12,7 @@ import ar.utn.donatrack.logistica.rutas.domain.RutaRepositorio;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -33,9 +34,11 @@ public class IniciarRuta {
         this.reloj = reloj;
     }
 
-    public Ruta ejecutar(UUID rutaId, Actor actor) {
+    /** @param adelantoConfirmado el chofer confirmó iniciar hoy una ruta planificada para otro día */
+    public Ruta ejecutar(UUID rutaId, Actor actor, boolean adelantoConfirmado) {
         Ruta ruta = rutas.buscar(rutaId).orElseThrow(() -> new RecursoNoEncontradoException("Ruta", rutaId));
         actor.exigirChoferDe(ruta.patente());
+        ruta.exigirFechaParaIniciar(LocalDate.now(reloj), adelantoConfirmado);
         Instant ahora = reloj.instant();
         ruta.iniciar(ahora);
         List<Entrega> enViaje = entregas.buscarTodas(ruta.entregaIds()).stream()

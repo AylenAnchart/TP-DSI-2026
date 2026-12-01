@@ -35,18 +35,30 @@ class ChoferController {
         return "chofer/rutas";
     }
 
+    private static final java.time.ZoneId ZONA = java.time.ZoneId.of("America/Argentina/Buenos_Aires");
+
     @GetMapping("/rutas/{id}")
     String ruta(@PathVariable UUID id, Model model) {
-        model.addAttribute("ruta", apis.logistica().get("/api/rutas/{id}", id));
+        Map<String, Object> ruta = apis.logistica().get("/api/rutas/{id}", id);
+        model.addAttribute("ruta", ruta);
+        // Ruta de un día futuro: el chofer puede adelantarla, pero lo tiene que confirmar sabiendo la fecha.
+        Object fecha = ruta.get("fecha");
+        boolean adelantada = fecha != null && java.time.LocalDate.parse(fecha.toString()).isAfter(java.time.LocalDate.now(ZONA));
+        model.addAttribute("adelantada", adelantada);
+        String efecto = "Las entregas pasan a 'En traslado' y avisamos a entidades y donantes.";
+        model.addAttribute("confirmacionInicio", adelantada
+                ? "Esta ruta está planificada para el " + java.time.LocalDate.parse(fecha.toString())
+                        .format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")) + ". ¿La iniciás hoy igual? " + efecto
+                : "Al iniciar, " + efecto.substring(0, 1).toLowerCase() + efecto.substring(1));
         model.addAttribute("entregasPorId", apis.logistica().lista("/api/rutas/{id}/entregas", id).stream()
                 .collect(java.util.stream.Collectors.toMap(e -> e.get("id"), e -> e)));
         return "chofer/ruta";
     }
 
     @PostMapping("/rutas/{id}/inicio")
-    String iniciar(@PathVariable UUID id, RedirectAttributes ra) {
+    String iniciar(@PathVariable UUID id, @RequestParam(defaultValue = "false") boolean adelantar, RedirectAttributes ra) {
         try {
-            apis.logistica().post("/api/rutas/{id}/inicio", null, id);
+            apis.logistica().post("/api/rutas/{id}/inicio?adelantar={a}", null, id, adelantar);
             Avisos.exito(ra, "¡Ruta iniciada! Avisamos a las entidades y donantes. Mantené esta pantalla abierta para compartir tu ubicación.");
         } catch (ErrorApi e) {
             Avisos.error(ra, e.mensajeCompleto());

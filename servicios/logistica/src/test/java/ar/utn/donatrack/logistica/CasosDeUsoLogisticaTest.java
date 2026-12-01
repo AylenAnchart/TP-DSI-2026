@@ -1,6 +1,7 @@
 package ar.utn.donatrack.logistica;
 
 import ar.utn.donatrack.contratos.errores.OperacionNoPermitidaException;
+import ar.utn.donatrack.contratos.errores.ReglaDeNegocioException;
 import ar.utn.donatrack.contratos.eventos.EventosLogistica;
 import ar.utn.donatrack.logistica.compartido.application.Actor;
 import ar.utn.donatrack.logistica.compartido.application.PublicadorEventos;
@@ -133,21 +134,43 @@ class CasosDeUsoLogisticaTest {
         Ruta ruta = rutaPlanificada(e);
         IniciarRuta iniciar = new IniciarRuta(rutas, entregas, eventos, "http://front/seguimiento", reloj);
 
-        assertThatThrownBy(() -> iniciar.ejecutar(ruta.id(), new Actor("otro", "CHOFER", "ZZ999ZZ")))
+        assertThatThrownBy(() -> iniciar.ejecutar(ruta.id(), new Actor("otro", "CHOFER", "ZZ999ZZ"), true))
                 .isInstanceOf(OperacionNoPermitidaException.class);
 
-        iniciar.ejecutar(ruta.id(), new Actor("chofer", "CHOFER", "AE123BC"));
+        iniciar.ejecutar(ruta.id(), new Actor("chofer", "CHOFER", "AE123BC"), true);
         assertThat(ruta.estado()).isEqualTo(EstadoRuta.EN_CURSO);
         assertThat(e.estado()).isEqualTo(EstadoEntrega.EN_TRASLADO);
         assertThat(eventos.publicados).last().isInstanceOfSatisfying(EventosLogistica.RutaIniciada.class,
                 ev -> assertThat(ev.donacionIds()).containsExactly(e.donacionId()));
     }
 
+    /**
+     * Informe de pruebas (problema 9): una ruta planificada para mañana se iniciaba hoy sin aviso. Decisión del
+     * equipo: se permite adelantarla, pero sólo con confirmación explícita del chofer.
+     */
+    @Test
+    void unaRutaDeMananaSoloSeIniciaHoyConElAdelantoConfirmado() {
+        Entrega e = entrega(UUID.randomUUID());
+        Ruta ruta = rutaPlanificada(e); // el planificador arma la ruta del día siguiente
+        assertThat(ruta.fecha()).isAfter(java.time.LocalDate.now(reloj));
+        IniciarRuta iniciar = new IniciarRuta(rutas, entregas, eventos, "url", reloj);
+        Actor chofer = new Actor("chofer", "CHOFER", "AE123BC");
+
+        assertThatThrownBy(() -> iniciar.ejecutar(ruta.id(), chofer, false))
+                .isInstanceOf(ReglaDeNegocioException.class).hasMessageContaining("confirm");
+        assertThat(ruta.estado()).isEqualTo(EstadoRuta.PLANIFICADA);
+        assertThat(e.estado()).isEqualTo(EstadoEntrega.PLANIFICADA);
+
+        iniciar.ejecutar(ruta.id(), chofer, true);
+        assertThat(ruta.estado()).isEqualTo(EstadoRuta.EN_CURSO);
+        assertThat(e.estado()).isEqualTo(EstadoEntrega.EN_TRASLADO);
+    }
+
     @Test
     void laEntidadConfirmaRecepcionYLaRutaSeFinalizaAlCompletarse() {
         Entrega e = entrega(UUID.randomUUID());
         Ruta ruta = rutaPlanificada(e);
-        new IniciarRuta(rutas, entregas, eventos, "url", reloj).ejecutar(ruta.id(), Actor.SISTEMA);
+        new IniciarRuta(rutas, entregas, eventos, "url", reloj).ejecutar(ruta.id(), Actor.SISTEMA, true);
         ConfirmarRecepcion confirmar = new ConfirmarRecepcion(entregas, new CierreDeRuta(entregas, rutas), eventos, reloj);
 
         assertThatThrownBy(() -> confirmar.ejecutar(e.id(), List.of(), new Actor("x", "BENEFICIARIA", UUID.randomUUID().toString())))

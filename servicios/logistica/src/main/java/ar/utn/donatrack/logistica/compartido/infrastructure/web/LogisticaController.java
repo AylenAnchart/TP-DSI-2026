@@ -226,8 +226,8 @@ class LogisticaController {
     }
 
     @PostMapping("/api/rutas/{id}/inicio")
-    RutaVista iniciar(@PathVariable UUID id, Authentication auth) {
-        return RutaVista.de(iniciarRuta.ejecutar(id, Vistas.actor(auth)));
+    RutaVista iniciar(@PathVariable UUID id, @RequestParam(defaultValue = "false") boolean adelantar, Authentication auth) {
+        return RutaVista.de(iniciarRuta.ejecutar(id, Vistas.actor(auth), adelantar));
     }
 
     record PosicionRequest(@NotNull Double latitud, @NotNull Double longitud, Double velocidadKmh, Instant registradaEn) {

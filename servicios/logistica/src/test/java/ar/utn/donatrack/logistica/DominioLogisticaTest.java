@@ -20,6 +20,7 @@ import java.util.UUID;
 import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class DominioLogisticaTest {
@@ -92,6 +93,17 @@ class DominioLogisticaTest {
         Entrega e = entrega(donanteId);
         Parada p = Parada.de(1, e.entidadId(), e.destino(), List.of(e));
         return Ruta.planificar(UUID.randomUUID(), LocalDate.of(2026, 11, 17), camion(), List.of(p), AHORA);
+    }
+
+    /** Informe de pruebas (problema 9): adelantar una ruta se permite, pero sólo confirmándolo. */
+    @Test
+    void unaRutaSeIniciaEnSuFechaOAntesSiElAdelantoEstaConfirmado() {
+        Ruta r = ruta(UUID.randomUUID()); // fecha: 17/11/2026
+        assertThatCode(() -> r.exigirFechaParaIniciar(LocalDate.of(2026, 11, 17), false)).doesNotThrowAnyException();
+        assertThatCode(() -> r.exigirFechaParaIniciar(LocalDate.of(2026, 11, 18), false)).doesNotThrowAnyException(); // atrasada
+        assertThatThrownBy(() -> r.exigirFechaParaIniciar(LocalDate.of(2026, 11, 16), false))
+                .isInstanceOf(ReglaDeNegocioException.class).hasMessageContaining("17/11/2026");
+        assertThatCode(() -> r.exigirFechaParaIniciar(LocalDate.of(2026, 11, 16), true)).doesNotThrowAnyException();
     }
 
     @Test

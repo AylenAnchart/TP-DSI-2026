@@ -12,7 +12,10 @@
         </div>
 
         <form th:if="${ruta.estado == 'PLANIFICADA'}" th:action="@{/chofer/rutas/{id}/inicio(id=${ruta.id})}" method="post" class="mt-4"
-              data-confirmar="Al iniciar, las entregas pasan a 'En traslado' y avisamos a entidades y donantes.">
+              th:attr="data-confirmar=${confirmacionInicio}">
+            <!-- Adelanto confirmado: Logística exige este parámetro para iniciar antes de la fecha planificada. -->
+            <input th:if="${adelantada}" type="hidden" name="adelantar" value="true">
+            <p th:if="${adelantada}" class="banner aviso" th:text="'Esta ruta está planificada para el ' + ${@fmt.fecha(ruta.fecha)} + '. Podés adelantarla confirmándolo.'"></p>
             <button class="boton" type="submit" style="width:100%;min-height:64px;font-size:1.15rem">▶️ Iniciar recorrido</button>
         </form>
 
