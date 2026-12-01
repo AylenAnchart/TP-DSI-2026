@@ -13,7 +13,7 @@
                 <figcaption class="cuerpo">
                     <strong th:text="${e.descripcion}"></strong>
                     <div class="suave chico" th:text="${e.entidadNombre} + ' · ' + ${@fmt.fecha(e.entregadaEn)}"></div>
-                    <div class="chico" th:if="${#lists.size(e.fotos) > 1}" th:text="'+' + ${#lists.size(e.fotos) - 1} + ' fotos más'"></div>
+                    <div class="chico" th:if="${#lists.size(e.fotos) > 1}" th:text="'+' + ${@fmt.cantidad(#lists.size(e.fotos) - 1, 'foto', 'fotos')} + ' más'"></div>
                 </figcaption>
             </figure>
         </div>

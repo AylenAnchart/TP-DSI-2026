@@ -26,7 +26,7 @@
                             <td data-etiqueta="Ingreso" th:text="${@fmt.fecha(p.registradaEn)}"></td>
                             <td data-etiqueta="Propuestas">
                                 <span th:if="${!p.evaluada}" class="estado neutro">Sin evaluar</span>
-                                <span th:if="${p.evaluada and p.coincidencias > 0}" class="estado exito" th:text="${p.coincidencias} + ' coincidencias'"></span>
+                                <span th:if="${p.evaluada and p.coincidencias > 0}" class="estado exito" th:text="${@fmt.cantidad(p.coincidencias, 'coincidencia', 'coincidencias')}"></span>
                                 <span th:if="${p.evaluada and p.coincidencias == 0}" class="estado aviso">Rankings separados</span>
                             </td>
                             <td><a class="boton chico" th:href="@{/admin/asignaciones/{id}(id=${p.donacionId})}">Asignar</a></td>

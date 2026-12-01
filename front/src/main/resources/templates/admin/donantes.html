@@ -16,7 +16,7 @@
             <input id="texto" name="texto" th:value="${texto}" placeholder="Nombre, email o documento…" style="max-width:420px">
             <button class="boton" type="submit">Buscar</button>
         </form>
-        <p class="suave mt-4" th:text="${resultado.total} + ' donantes'"></p>
+        <p class="suave mt-4" th:text="${@fmt.cantidad(resultado.total, 'donante', 'donantes')}"></p>
         <div class="tabla-envoltura">
             <table class="apilable">
                 <thead><tr><th>Nombre</th><th>Tipo</th><th>Documento</th><th>Email</th><th>Estado</th><th><span class="sr-only">Acciones</span></th></tr></thead>

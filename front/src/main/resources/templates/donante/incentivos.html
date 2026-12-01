@@ -80,7 +80,7 @@
                         </p>
                         <div class="barras" role="img" aria-label="Gráfico de donaciones por mes de los últimos 12 meses"
                              th:with="maximo=${@fmt.max(metricas.evolucion, 'donaciones')}">
-                            <div class="barra-col" th:each="p : ${metricas.evolucion}" th:title="${@fmt.mes(p.mes)} + ': ' + ${p.donaciones} + ' donaciones'">
+                            <div class="barra-col" th:each="p : ${metricas.evolucion}" th:title="${@fmt.mes(p.mes)} + ': ' + ${p.donaciones} + (${p.donaciones == 1} ? ' donación' : ' donaciones')">
                                 <small th:text="${p.donaciones}"></small>
                                 <span class="b" th:style="'height:' + ${maximo == 0 ? 0 : p.donaciones * 100 / maximo} + '%'"></span>
                                 <small th:text="${#strings.substring(@fmt.mes(p.mes), 0, 3)}"></small>

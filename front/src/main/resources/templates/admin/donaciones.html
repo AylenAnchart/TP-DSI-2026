@@ -9,7 +9,7 @@
             <a class="boton" href="/admin/donaciones/nueva">➕ Registrar donación</a>
         </div>
         <div class="mt-4" th:replace="~{fragmentos/filtros :: donaciones('/admin/donaciones', ${filtro}, ${categorias}, false)}"></div>
-        <p class="suave mt-4" th:text="${resultado.total} + ' donaciones'"></p>
+        <p class="suave mt-4" th:text="${@fmt.cantidad(resultado.total, 'donación', 'donaciones')}"></p>
         <div class="tabla-envoltura">
             <table class="apilable">
                 <thead><tr><th>Donación</th><th>Categoría</th><th>Ingreso</th><th>Vence</th><th>Estado</th><th><span class="sr-only">Acciones</span></th></tr></thead>

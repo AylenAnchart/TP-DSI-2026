@@ -72,7 +72,7 @@
                             <td data-etiqueta="Entregas" th:text="${s.entregas}"></td>
                             <td data-etiqueta="Resultado">
                                 <span class="estado" th:classappend="${@fmt.claseEstado(s.estado)}" th:text="${s.estado}"></span>
-                                <div class="chico" th:if="${s.estado == 'COMPLETADA'}" th:text="${s.rutasGeneradas} + ' rutas · ' + ${s.sinAsignar} + ' sin asignar'"></div>
+                                <div class="chico" th:if="${s.estado == 'COMPLETADA'}" th:text="${@fmt.cantidad(s.rutasGeneradas, 'ruta', 'rutas')} + ' · ' + ${s.sinAsignar} + ' sin asignar'"></div>
                             </td>
                         </tr>
                         <tr th:if="${#lists.isEmpty(solicitudes)}"><td colspan="3" class="vacio">Sin ejecuciones.</td></tr>

@@ -7,7 +7,7 @@
         <h1>Mis donaciones</h1>
         <th:block th:replace="~{fragmentos/filtros :: donaciones('/donante/donaciones', ${filtro}, ${categorias}, true)}"></th:block>
 
-        <p class="mt-4 suave" aria-live="polite" th:text="${resultado.total} + ' donaciones encontradas'"></p>
+        <p class="mt-4 suave" aria-live="polite" th:text="${resultado.total} + (${resultado.total == 1} ? ' donación encontrada' : ' donaciones encontradas')"></p>
         <div class="tabla-envoltura" th:unless="${#lists.isEmpty(resultado.elementos)}">
             <table class="apilable">
                 <caption class="sr-only">Listado de mis donaciones</caption>
