@@ -4,6 +4,7 @@ import ar.utn.donatrack.front.api.Apis;
 import ar.utn.donatrack.front.api.ErrorApi;
 import ar.utn.donatrack.front.api.ServicioNoDisponible;
 import ar.utn.donatrack.front.web.Avisos;
+import ar.utn.donatrack.front.web.Estadisticas;
 import ar.utn.donatrack.front.web.Formularios;
 import ar.utn.donatrack.front.web.Multipartes;
 import ar.utn.donatrack.front.web.Sesion;
@@ -40,6 +41,7 @@ class EntidadController {
         model.addAttribute("entidad", apis.donaciones().get("/api/entidades/{id}", id));
         model.addAttribute("necesidades", apis.donaciones().lista("/api/entidades/{id}/necesidades", id));
         model.addAttribute("entregas", apis.logistica().lista("/api/entregas"));
+        model.addAttribute("estadisticas", Estadisticas.de(apis));
         return "entidad/inicio";
     }
 

@@ -14,6 +14,10 @@
             <div class="tarjeta kpi"><span class="valor texto" th:text="${metricas.categoria}"></span><span class="etiqueta">tu categoría</span></div>
         </div>
 
+        <th:block th:if="${estadisticas != null and estadisticas.total > 0}">
+            <section th:replace="~{fragmentos/graficos :: tablero(${estadisticas}, 'Tus donaciones por mes')}"></section>
+        </th:block>
+
         <div class="grilla mt-5">
             <a class="tarjeta tarjeta-enlace" href="/donante/donaciones"><h2>📦 Mis donaciones</h2><p class="suave mb-0">Estado e historial de cada una.</p></a>
             <a class="tarjeta tarjeta-enlace" href="/donante/seguimiento"><h2>🚚 Seguimiento</h2><p class="suave mb-0">Mirá el camión en el mapa.</p></a>
@@ -36,7 +40,10 @@
                     </tbody>
                 </table>
             </div>
-            <p class="vacio tarjeta" th:if="${#lists.isEmpty(recientes)}">Todavía no registraste donaciones. Acercate al depósito de Medrano 951 🙌</p>
+            <div class="vacio-ilustrado tarjeta" th:if="${#lists.isEmpty(recientes)}">
+                <img src="/img/vacio.svg" alt="" width="200" height="150">
+                <p class="mb-0">Todavía no registraste donaciones. Acercate al depósito de Medrano 951 🙌</p>
+            </div>
         </section>
     </div>
 </main>

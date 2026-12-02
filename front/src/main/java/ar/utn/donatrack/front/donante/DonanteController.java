@@ -3,6 +3,7 @@ package ar.utn.donatrack.front.donante;
 import ar.utn.donatrack.front.api.Apis;
 import ar.utn.donatrack.front.sesion.UsuarioSesion;
 import ar.utn.donatrack.front.web.Avisos;
+import ar.utn.donatrack.front.web.Estadisticas;
 import ar.utn.donatrack.front.web.Sesion;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -32,6 +33,7 @@ class DonanteController {
     String inicio(Model model) {
         UsuarioSesion u = Sesion.actual();
         model.addAttribute("recientes", apis.donaciones().get("/api/donaciones?tamanio=5").get("elementos"));
+        model.addAttribute("estadisticas", Estadisticas.de(apis));
         if (u.esDonanteHumano()) {
             try {
                 model.addAttribute("metricas", apis.incentivos().get("/api/donantes/{id}/metricas", u.referencia()));
@@ -72,6 +74,23 @@ class DonanteController {
             model.addAttribute("entidad", apis.donaciones().get("/api/entidades/{id}", d.get("entidadId")));
         }
         return "donante/donacion";
+    }
+
+    /**
+     * Constancia imprimible. El servicio de donaciones sólo devuelve donaciones del propio donante (el token es el
+     * suyo), así que nadie puede imprimir la constancia de otra persona cambiando el id de la URL.
+     */
+    @GetMapping("/donaciones/{id}/comprobante")
+    String comprobante(@PathVariable UUID id, Model model) {
+        Map<String, Object> d = apis.donaciones().get("/api/donaciones/{id}", id);
+        model.addAttribute("donacion", d);
+        // Los últimos 8 dígitos: en los ids correlativos (demo, importados) los primeros son todos ceros.
+        model.addAttribute("numero", id.toString().substring(28).toUpperCase());
+        model.addAttribute("donante", Sesion.actual());
+        if (d.get("entidadId") != null) {
+            model.addAttribute("entidad", apis.donaciones().get("/api/entidades/{id}", d.get("entidadId")));
+        }
+        return "donante/comprobante";
     }
 
     /** Requerimiento 6: navegar por las entidades beneficiarias. */

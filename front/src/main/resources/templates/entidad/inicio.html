@@ -15,6 +15,10 @@
             🚚 Tenés donaciones en camino. <a href="/entidad/seguimiento">Seguí el camión</a> y
             <a href="/entidad/donaciones">confirmá la recepción</a> cuando lleguen.
         </div>
+        <th:block th:if="${estadisticas != null and estadisticas.total > 0}">
+            <section th:replace="~{fragmentos/graficos :: tablero(${estadisticas}, 'Donaciones asignadas por mes')}"></section>
+        </th:block>
+
         <div class="grilla mt-5">
             <a class="tarjeta tarjeta-enlace" href="/entidad/necesidades"><h2>📝 Necesidades</h2><p class="suave mb-0">Publicá lo que necesitan.</p></a>
             <a class="tarjeta tarjeta-enlace" href="/entidad/donaciones"><h2>📦 Donaciones</h2><p class="suave mb-0">Estado y confirmación de recepción.</p></a>

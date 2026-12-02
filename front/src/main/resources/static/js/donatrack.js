@@ -67,6 +67,9 @@
       });
     }
 
+    // Botones de impresión (la CSP no permite onclick en línea)
+    document.querySelectorAll('[data-imprimir]').forEach(b => b.addEventListener('click', () => window.print()));
+
     // Marca el enlace de la sección actual
     document.querySelectorAll('.nav a[href]').forEach(a => {
       const href = a.getAttribute('href');

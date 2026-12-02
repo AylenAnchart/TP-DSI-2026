@@ -16,7 +16,7 @@
                 <tr th:each="d : ${resultado.elementos}">
                     <td data-etiqueta="Donación"><strong th:text="${d.descripcionCorta}"></strong>
                         <div class="chico suave" th:if="${d.fechaVencimiento != null}" th:text="'Vence: ' + ${@fmt.fecha(d.fechaVencimiento)}"></div></td>
-                    <td data-etiqueta="Categoría" th:text="${d.categoria}"></td>
+                    <td data-etiqueta="Categoría" th:with="icono=${@fmt.iconoCategoria(d.categoria)}"><span class="categoria"><svg class="icono chico-icono" aria-hidden="true"><use th:href="${'/img/iconos.svg#' + icono}"/></svg><span th:text="${d.categoria}"></span></span></td>
                     <td data-etiqueta="Ingreso" th:text="${@fmt.fecha(d.registradaEn)}"></td>
                     <td data-etiqueta="Estado"><span class="estado" th:classappend="${@fmt.claseEstado(d.estado)}" th:text="${d.estadoEtiqueta}"></span></td>
                     <td><a class="boton chico secundario" th:href="@{/donante/donaciones/{id}(id=${d.id})}">Detalle</a></td>

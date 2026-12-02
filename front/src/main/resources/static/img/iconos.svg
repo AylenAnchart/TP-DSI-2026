@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <!-- Sprite de íconos de DonaTrack. Uso: <svg class="icono"><use href="/img/iconos.svg#alimentos"/></svg>.
+       Trazo en currentColor: el color lo decide el CSS. Grilla de 48×48, trazo de 2.5. -->
+
+  <!-- ===== Categorías del catálogo ===== -->
+  <symbol id="alimentos" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M10 22h28l-3 18a3 3 0 0 1-3 2.5H16a3 3 0 0 1-3-2.5z"/>
+    <path d="M8 22h32"/>
+    <path d="M17 22c0-6 3-10 7-10s7 4 7 10"/>
+    <path d="M24 12V7"/><path d="M24 7c2-2 5-2 6 0"/>
+  </symbol>
+  <symbol id="vestimenta" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M18 7l-10 5 3 9 5-2v21h16V19l5 2 3-9-10-5"/>
+    <path d="M18 7c1 4 3 6 6 6s5-2 6-6"/>
+  </symbol>
+  <symbol id="mobiliario" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M14 8v16h20"/><path d="M14 24h20v6H14z"/>
+    <path d="M16 30v11"/><path d="M32 30v11"/><path d="M14 16h6"/>
+  </symbol>
+  <symbol id="abrigo" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="7" y="14" width="34" height="22" rx="4"/>
+    <path d="M7 22h34"/><path d="M13 30h6"/><path d="M25 30h10"/>
+    <path d="M15 14v-3"/><path d="M33 14v-3"/>
+  </symbol>
+  <symbol id="utiles" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9 10h12a4 4 0 0 1 4 4v26a3 3 0 0 0-3-3H9z"/>
+    <path d="M39 10H29a4 4 0 0 0-4 4"/>
+    <path d="M33 22l6-12 2 1-6 12-3 2z"/>
+    <path d="M39 26v11H28"/>
+  </symbol>
+  <symbol id="higiene" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="13" y="18" width="20" height="23" rx="5"/>
+    <path d="M19 18v-5h8v5"/><path d="M27 13h7l2 3"/>
+    <circle cx="38" cy="25" r="2.5"/><circle cx="34" cy="33" r="1.8"/>
+    <path d="M18 29h10"/>
+  </symbol>
+  <symbol id="paquete" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M24 6l16 8v20l-16 8-16-8V14z"/><path d="M8 14l16 8 16-8"/><path d="M24 22v20"/><path d="M16 10l16 8"/>
+  </symbol>
+
+  <!-- ===== Pasos del circuito ===== -->
+  <symbol id="deposito" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6 20L24 8l18 12"/><path d="M10 18v22h28V18"/>
+    <rect x="17" y="27" width="14" height="13"/><path d="M17 33h14"/>
+  </symbol>
+  <symbol id="asignar" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="24" cy="24" r="16"/><circle cx="24" cy="24" r="9"/><circle cx="24" cy="24" r="2.5" fill="currentColor"/>
+    <path d="M36 12l6-6"/><path d="M37 6h5v5"/>
+  </symbol>
+  <symbol id="camion" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 12h24v20H4z"/><path d="M28 18h8l6 7v7H28"/>
+    <circle cx="12" cy="35" r="4"/><circle cx="35" cy="35" r="4"/>
+  </symbol>
+  <symbol id="comprobante" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 5h24v38l-4-3-4 3-4-3-4 3-4-3-4 3z"/>
+    <path d="M18 15h12"/><path d="M18 22h12"/><path d="M19 31l3 3 6-6"/>
+  </symbol>
+  <symbol id="corazon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M24 40S8 30.5 8 19a8.5 8.5 0 0 1 16-4 8.5 8.5 0 0 1 16 4c0 11.5-16 21-16 21z"/>
+  </symbol>
+  <symbol id="mapa" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6 12l12-5 12 5 12-5v29l-12 5-12-5-12 5z"/><path d="M18 7v29"/><path d="M30 12v29"/>
+  </symbol>
+</svg>

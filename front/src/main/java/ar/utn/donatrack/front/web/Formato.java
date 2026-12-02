@@ -41,6 +41,11 @@ public class Formato {
             Map.entry("EN_CURSO", "En curso"), Map.entry("FINALIZADA", "Finalizada"),
             Map.entry("COMPLETADA", "Completada"), Map.entry("BLOQUEADA", "Bloqueada"));
 
+    /** Fecha de hoy en Argentina, para documentos emitidos (constancias). */
+    public String hoy() {
+        return LocalDate.now(ZONA).format(FECHA);
+    }
+
     public String fecha(Object iso) {
         if (iso == null) {
             return "—";
@@ -92,6 +97,40 @@ public class Formato {
     public String cantidad(Object n, String singular, String plural) {
         long v = n instanceof Number num ? num.longValue() : 0;
         return v + " " + (v == 1 ? singular : plural);
+    }
+
+    private static final Map<String, String> ICONOS_CATEGORIA = Map.of(
+            "alimentos", "alimentos", "vestimenta", "vestimenta", "mobiliario", "mobiliario",
+            "abrigo y descanso", "abrigo", "útiles escolares", "utiles", "higiene", "higiene");
+
+    /** Símbolo de /img/iconos.svg para una categoría; las que se agreguen al catálogo usan el genérico. */
+    public String iconoCategoria(Object categoria) {
+        return categoria == null ? "paquete"
+                : ICONOS_CATEGORIA.getOrDefault(categoria.toString().trim().toLowerCase(Locale.ROOT), "paquete");
+    }
+
+    /** "2026-07" → "jul" (sin el punto de la abreviatura, que en un eje sobra). */
+    public String mesCorto(Object yyyyMM) {
+        try {
+            String m = java.time.YearMonth.parse(yyyyMM.toString()).atDay(1)
+                    .format(DateTimeFormatter.ofPattern("MMM", Locale.forLanguageTag("es-AR")));
+            return m.endsWith(".") ? m.substring(0, m.length() - 1) : m;
+        } catch (Exception e) {
+            return String.valueOf(yyyyMM);
+        }
+    }
+
+    /**
+     * Alto de una barra en % respecto de la mayor del gráfico. Un valor positivo nunca queda en 0 (se vería
+     * como "no hay"), así que tiene un mínimo de 3%.
+     */
+    public int proporcion(Object valor, Collection<Map<String, Object>> conteos) {
+        long v = valor instanceof Number n ? n.longValue() : 0;
+        long maximo = conteos.stream().mapToLong(c -> c.get("cantidad") instanceof Number n ? n.longValue() : 0).max().orElse(0);
+        if (v <= 0 || maximo <= 0) {
+            return 0;
+        }
+        return (int) Math.max(3, Math.round(v * 100.0 / maximo));
     }
 
     public int max(Collection<Map<String, Object>> filas, String campo) {

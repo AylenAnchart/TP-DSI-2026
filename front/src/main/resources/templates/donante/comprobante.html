@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragmentos/layout :: pagina(titulo='Constancia de donación', contenido=~{::main})}">
+<body>
+<main id="contenido" tabindex="-1">
+    <div class="contenedor">
+        <nav class="migas no-imprimir" aria-label="Ubicación">
+            <a href="/donante/donaciones">Mis donaciones</a> ›
+            <a th:href="@{/donante/donaciones/{id}(id=${donacion.id})}">Detalle</a> › Constancia
+        </nav>
+        <div class="fila-entre no-imprimir">
+            <p class="suave mb-0">Imprimila o guardala como PDF desde el diálogo de impresión.</p>
+            <button type="button" class="boton" data-imprimir>🖨 Imprimir / guardar PDF</button>
+        </div>
+
+        <article class="comprobante mt-4" aria-labelledby="titulo-constancia">
+            <header class="comprobante-encabezado">
+                <div class="fila">
+                    <svg class="comprobante-logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0f766e"/><path d="M32 50s-16-9.5-16-21a9 9 0 0 1 16-5.6A9 9 0 0 1 48 29c0 11.5-16 21-16 21z" fill="#fff"/></svg>
+                    <div>
+                        <strong>DonaTrack</strong>
+                        <div class="chico suave">UTN Solidaria · Medrano 951, CABA</div>
+                    </div>
+                </div>
+                <div class="comprobante-numero">
+                    <h1 id="titulo-constancia" class="mb-0">Constancia de donación</h1>
+                    <span th:text="'N.º ' + ${numero}">N.º 00000000</span>
+                </div>
+            </header>
+
+            <p>
+                UTN Solidaria deja constancia de que <strong th:text="${donante.nombre}">Nombre</strong>
+                (<span th:text="${donante.email}">email</span>) donó los bienes que se detallan a continuación,
+                recibidos en el depósito el <strong th:text="${@fmt.fecha(donacion.registradaEn)}"></strong>.
+            </p>
+
+            <table class="comprobante-tabla">
+                <thead><tr><th>Bienes donados</th><th>Categoría</th></tr></thead>
+                <tbody>
+                <tr th:each="b : ${donacion.bienes}">
+                    <td th:text="${b.cantidad} + ' × ' + ${b.descripcion}"></td>
+                    <td th:text="${donacion.categoria} + ' › ' + ${donacion.subcategoria}"></td>
+                </tr>
+                </tbody>
+            </table>
+
+            <dl class="campos mt-5">
+                <div><dt class="suave chico">Estado actual</dt><dd th:text="${donacion.estadoEtiqueta}"></dd></div>
+                <div th:if="${entidad != null}"><dt class="suave chico">Entidad receptora</dt><dd th:text="${entidad.razonSocial}"></dd></div>
+                <div th:if="${entidad != null}"><dt class="suave chico">Dirección</dt><dd th:text="${entidad.direccionFormateada}"></dd></div>
+                <div th:if="${donacion.entregadaEn != null}"><dt class="suave chico">Fecha de entrega</dt><dd th:text="${@fmt.fecha(donacion.entregadaEn)}"></dd></div>
+            </dl>
+            <p class="banner info" th:if="${entidad == null and donacion.estado != 'VENCIDA'}">
+                La donación todavía no fue asignada a una entidad. Te avisamos apenas salga del depósito.
+            </p>
+
+            <h2 class="mt-5">Recorrido</h2>
+            <ol class="linea-tiempo">
+                <li th:each="h : ${donacion.historial}">
+                    <strong th:text="${h.hastaEtiqueta}"></strong>
+                    <span class="chico suave" th:text="' · ' + ${@fmt.fechaHora(h.fecha)}"></span>
+                </li>
+            </ol>
+
+            <footer class="comprobante-pie chico suave">
+                <p class="mb-0">¡Gracias por donar! Cada donación se registra, se asigna a una entidad que la necesita y
+                    se sigue hasta su entrega.</p>
+                <p class="mb-0">Podés verificar esta constancia en DonaTrack › Mis donaciones, con el número
+                    <strong th:text="${numero}"></strong>. Emitida el <span th:text="${@fmt.hoy()}"></span>.</p>
+            </footer>
+        </article>
+    </div>
+</main>
+</body>
+</html>

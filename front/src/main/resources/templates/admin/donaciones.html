@@ -6,7 +6,12 @@
     <div class="contenedor">
         <div class="fila-entre">
             <h1 class="mb-0">Donaciones</h1>
-            <a class="boton" href="/admin/donaciones/nueva">➕ Registrar donación</a>
+            <div class="fila">
+                <a class="boton secundario" download
+                   th:href="@{/admin/donaciones/exportar(estado=${filtro.estado}, categoria=${filtro.categoria})}"
+                   title="Descarga el listado con los filtros aplicados, para abrir con Excel">⬇ Exportar CSV</a>
+                <a class="boton" href="/admin/donaciones/nueva">➕ Registrar donación</a>
+            </div>
         </div>
         <div class="mt-4" th:replace="~{fragmentos/filtros :: donaciones('/admin/donaciones', ${filtro}, ${categorias}, false)}"></div>
         <p class="suave mt-4" th:text="${@fmt.cantidad(resultado.total, 'donación', 'donaciones')}"></p>
@@ -16,7 +21,7 @@
                 <tbody>
                 <tr th:each="d : ${resultado.elementos}">
                     <td data-etiqueta="Donación"><strong th:text="${d.descripcionCorta}"></strong></td>
-                    <td data-etiqueta="Categoría" th:text="${d.categoria}"></td>
+                    <td data-etiqueta="Categoría" th:with="icono=${@fmt.iconoCategoria(d.categoria)}"><span class="categoria"><svg class="icono chico-icono" aria-hidden="true"><use th:href="${'/img/iconos.svg#' + icono}"/></svg><span th:text="${d.categoria}"></span></span></td>
                     <td data-etiqueta="Ingreso" th:text="${@fmt.fecha(d.registradaEn)}"></td>
                     <td data-etiqueta="Vence" th:text="${@fmt.fecha(d.fechaVencimiento)}"></td>
                     <td data-etiqueta="Estado"><span class="estado" th:classappend="${@fmt.claseEstado(d.estado)}" th:text="${d.estadoEtiqueta}"></span></td>

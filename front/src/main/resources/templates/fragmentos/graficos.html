@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--
+  Gráficos sin JavaScript ni librerías: barras en HTML + CSS. Funcionan con la CSP estricta, se imprimen y cada
+  barra tiene su texto para lectores de pantalla (WCAG 1.1.1). Los conteos vienen de /api/donaciones/estadisticas.
+-->
+
+<!-- Evolución mensual: columnas verticales con el valor arriba y el mes abajo. -->
+<figure th:fragment="columnas(titulo, conteos)" class="tarjeta grafico">
+    <figcaption class="grafico-titulo" th:text="${titulo}">Donaciones por mes</figcaption>
+    <div class="columnas">
+        <div class="columna" th:each="c : ${conteos}" role="img"
+             th:with="mes=${@fmt.mesCorto(c.clave)}, texto=${@fmt.cantidad(c.cantidad, 'donación', 'donaciones')},
+                      alto=${@fmt.proporcion(c.cantidad, conteos)}"
+             th:aria-label="${mes + ': ' + texto}">
+            <span class="columna-valor" aria-hidden="true" th:text="${c.cantidad}">0</span>
+            <span class="columna-barra" aria-hidden="true" th:style="${'height:' + alto + '%'}"></span>
+            <span class="columna-mes" aria-hidden="true" th:text="${mes}">mes</span>
+        </div>
+    </div>
+</figure>
+
+<!-- Ranking: barras horizontales (estados o categorías). Con estados, cada barra toma el color del estado. -->
+<figure th:fragment="horizontales(titulo, conteos, conColorDeEstado)" class="tarjeta grafico">
+    <figcaption class="grafico-titulo" th:text="${titulo}">Por categoría</figcaption>
+    <ul class="horizontales" th:unless="${#lists.isEmpty(conteos)}">
+        <li th:each="c : ${conteos}"
+            th:with="ancho=${@fmt.proporcion(c.cantidad, conteos)}, clase=${conColorDeEstado ? @fmt.claseEstado(c.clave) : ''}">
+            <span class="horizontal-etiqueta" th:text="${c.etiqueta}">Etiqueta</span>
+            <span class="horizontal-pista" aria-hidden="true">
+                <span class="horizontal-barra" th:classappend="${clase}" th:style="${'width:' + ancho + '%'}"></span>
+            </span>
+            <strong class="horizontal-valor" th:text="${c.cantidad}">0</strong>
+        </li>
+    </ul>
+    <p class="vacio" th:if="${#lists.isEmpty(conteos)}">Todavía no hay datos.</p>
+</figure>
+
+<!-- Los tres gráficos juntos, con el total arriba. -->
+<section th:fragment="tablero(estadisticas, tituloMes)" class="seccion" aria-labelledby="titulo-tablero">
+    <div class="fila-entre">
+        <h2 id="titulo-tablero" class="mb-0">En números</h2>
+        <p class="suave mb-0">
+            <strong th:text="${estadisticas.total}">0</strong> donaciones ·
+            <strong th:text="${estadisticas.bienes}">0</strong> bienes
+        </p>
+    </div>
+    <div class="tablero mt-4">
+        <figure th:replace="~{fragmentos/graficos :: columnas(${tituloMes}, ${estadisticas.porMes})}"></figure>
+        <figure th:replace="~{fragmentos/graficos :: horizontales('Por estado', ${estadisticas.porEstado}, true)}"></figure>
+        <figure th:replace="~{fragmentos/graficos :: horizontales('Por categoría', ${estadisticas.porCategoria}, false)}"></figure>
+    </div>
+</section>
+</body>
+</html>

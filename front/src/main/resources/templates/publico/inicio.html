@@ -4,53 +4,77 @@
 <body>
 <main id="contenido" tabindex="-1">
     <section class="heroe" aria-labelledby="titulo-heroe">
-        <div class="contenedor">
-            <h1 id="titulo-heroe">Cada donación, con nombre, recorrido y destino.</h1>
-            <p>DonaTrack organiza, registra y sigue las donaciones de UTN Solidaria desde que llegan al depósito
-                hasta que una entidad beneficiaria las recibe. Transparencia para quienes donan, eficiencia para quienes ayudan.</p>
-            <div class="fila">
-                <a class="boton" href="/registro" sec:authorize="isAnonymous()">Quiero donar o recibir</a>
-                <a class="boton secundario" href="/login" sec:authorize="isAnonymous()">Ya tengo cuenta</a>
-                <a class="boton" sec:authorize="isAuthenticated()" href="/notificaciones">Ver mis novedades</a>
-                <a class="boton secundario" href="/galeria">Ver entregas realizadas</a>
+        <div class="contenedor heroe-grilla">
+            <div class="heroe-texto">
+                <p class="heroe-sello"><span aria-hidden="true">♥</span> UTN Solidaria · Medrano 951</p>
+                <h1 id="titulo-heroe">Cada donación, con nombre, recorrido y destino.</h1>
+                <p>DonaTrack organiza, registra y sigue las donaciones de UTN Solidaria desde que llegan al depósito
+                    hasta que una entidad beneficiaria las recibe. Transparencia para quienes donan, eficiencia para quienes ayudan.</p>
+                <div class="fila">
+                    <a class="boton" href="/registro" sec:authorize="isAnonymous()">Quiero donar o recibir</a>
+                    <a class="boton secundario" href="/login" sec:authorize="isAnonymous()">Ya tengo cuenta</a>
+                    <a class="boton" sec:authorize="isAuthenticated()" href="/notificaciones">Ver mis novedades</a>
+                    <a class="boton secundario" href="/galeria">Ver entregas realizadas</a>
+                </div>
             </div>
+            <img class="heroe-ilustracion" src="/img/heroe.svg" width="560" height="420"
+                 alt="Ilustración: una persona entrega una caja en el depósito y un camión la lleva hasta una escuela.">
         </div>
     </section>
 
     <div class="contenedor">
-        <section class="seccion" aria-labelledby="titulo-objetivos">
-            <h2 id="titulo-objetivos">Nuestros objetivos</h2>
-            <div class="grilla">
-                <article class="tarjeta">
-                    <h3>📦 Ordenar</h3>
-                    <p class="mb-0">Un único registro de cada bien recibido, segmentado por subcategoría, sin duplicados ni planillas sueltas.</p>
-                </article>
-                <article class="tarjeta">
-                    <h3>🎯 Asignar mejor</h3>
-                    <p class="mb-0">Algoritmos que cruzan donaciones con necesidades reales, priorizando a las entidades menos atendidas.</p>
-                </article>
-                <article class="tarjeta">
-                    <h3>🚚 Seguir cada entrega</h3>
-                    <p class="mb-0">Rutas planificadas y camiones visibles en el mapa en tiempo real, con comprobante de entrega.</p>
-                </article>
-                <article class="tarjeta">
-                    <h3>🤝 Generar confianza</h3>
-                    <p class="mb-0">Fotos de las entregas y estado de cada donación, para que quien dona sepa adónde llegó su ayuda.</p>
-                </article>
+        <section class="impacto" aria-labelledby="titulo-impacto">
+            <h2 id="titulo-impacto" class="sr-only">Nuestro impacto</h2>
+            <div class="impacto-dato">
+                <svg class="icono" aria-hidden="true"><use href="/img/iconos.svg#camion"/></svg>
+                <span class="valor" th:text="${entregadasMes}">0</span>
+                <span class="etiqueta">donaciones entregadas en el último mes</span>
+            </div>
+            <div class="impacto-dato">
+                <svg class="icono" aria-hidden="true"><use href="/img/iconos.svg#deposito"/></svg>
+                <span class="valor" th:text="${entidadesMes}">0</span>
+                <span class="etiqueta">entidades beneficiadas en el último mes</span>
+            </div>
+            <div class="impacto-dato">
+                <svg class="icono" aria-hidden="true"><use href="/img/iconos.svg#corazon"/></svg>
+                <span class="valor" th:text="${entregadasTotal}">0</span>
+                <span class="etiqueta">entregas desde que empezamos</span>
             </div>
         </section>
 
-        <section class="seccion" aria-labelledby="titulo-impacto">
-            <h2 id="titulo-impacto">El último mes</h2>
-            <div class="grilla">
-                <div class="tarjeta kpi"><span class="valor" th:text="${entregadasMes}">0</span><span class="etiqueta">donaciones entregadas</span></div>
-                <div class="tarjeta kpi"><span class="valor" th:text="${entidadesMes}">0</span><span class="etiqueta">entidades beneficiadas</span></div>
-            </div>
+        <section class="seccion" aria-labelledby="titulo-como">
+            <p class="sobretitulo">El circuito</p>
+            <h2 id="titulo-como">¿Cómo funciona?</h2>
+            <ol class="pasos">
+                <li class="paso">
+                    <svg class="icono" aria-hidden="true"><use href="/img/iconos.svg#deposito"/></svg>
+                    <h3>Acercá tu donación</h3>
+                    <p class="suave mb-0">Al depósito de Medrano 951. Si no tenés cuenta, te la creamos ahí mismo.</p>
+                </li>
+                <li class="paso">
+                    <svg class="icono" aria-hidden="true"><use href="/img/iconos.svg#asignar"/></svg>
+                    <h3>La asignamos</h3>
+                    <p class="suave mb-0">Algoritmos que cruzan tu donación con necesidades reales, priorizando a quien menos recibió.</p>
+                </li>
+                <li class="paso">
+                    <svg class="icono" aria-hidden="true"><use href="/img/iconos.svg#camion"/></svg>
+                    <h3>Seguí el camión</h3>
+                    <p class="suave mb-0">El día de la entrega ves el recorrido en el mapa, en tiempo real.</p>
+                </li>
+                <li class="paso">
+                    <svg class="icono" aria-hidden="true"><use href="/img/iconos.svg#comprobante"/></svg>
+                    <h3>Recibí la constancia</h3>
+                    <p class="suave mb-0">Con las fotos de la entrega, cuando la entidad confirma que la recibió.</p>
+                </li>
+            </ol>
         </section>
 
         <section class="seccion" aria-labelledby="titulo-destacadas">
             <div class="fila-entre">
-                <h2 id="titulo-destacadas" class="mb-0">Donaciones destacadas del último mes</h2>
+                <div>
+                    <p class="sobretitulo">Transparencia</p>
+                    <h2 id="titulo-destacadas" class="mb-0">Donaciones destacadas del último mes</h2>
+                </div>
                 <a href="/mapa">Ver todas en el mapa →</a>
             </div>
             <div class="grilla mt-4" th:unless="${#lists.isEmpty(destacadas)}">
@@ -66,14 +90,18 @@
                     </div>
                 </article>
             </div>
-            <p class="vacio" th:if="${#lists.isEmpty(destacadas)}">Todavía no hay entregas este mes. ¡La próxima puede ser la tuya!</p>
+            <div class="vacio-ilustrado" th:if="${#lists.isEmpty(destacadas)}">
+                <img src="/img/vacio.svg" alt="" width="200" height="150">
+                <p>Todavía no hay entregas este mes. ¡La próxima puede ser la tuya!</p>
+            </div>
         </section>
 
         <section class="seccion" aria-labelledby="titulo-podio" th:if="${podio != null and !#lists.isEmpty(podio.entradas)}">
+            <p class="sobretitulo">Comunidad</p>
             <h2 id="titulo-podio">Donantes más activos</h2>
             <p class="suave">Ranking por misiones cumplidas en <span th:text="${@fmt.mes(podio.id)}"></span>.</p>
             <ol class="podio" style="list-style:none;padding:0">
-                <li class="tarjeta puesto" th:each="p, i : ${podio.entradas}">
+                <li class="tarjeta puesto" th:each="p, i : ${podio.entradas}" th:classappend="'puesto-' + ${i.count}">
                     <div class="medalla" aria-hidden="true" th:text="${i.index == 0 ? '🥇' : (i.index == 1 ? '🥈' : '🥉')}"></div>
                     <strong th:text="${p.nombre}"></strong>
                     <div class="suave chico" th:text="${p.misionesCumplidas} + (${p.misionesCumplidas == 1} ? ' misión cumplida' : ' misiones cumplidas')"></div>
@@ -81,14 +109,42 @@
             </ol>
         </section>
 
-        <section class="seccion" aria-labelledby="titulo-como">
-            <h2 id="titulo-como">¿Cómo funciona?</h2>
-            <ol class="grilla" style="padding-left:1.2rem">
-                <li class="tarjeta"><strong>Acercá tu donación</strong> al depósito de Medrano 951. Si no tenés cuenta, te la creamos ahí.</li>
-                <li class="tarjeta"><strong>La asignamos</strong> a la entidad que mejor aprovecha esos bienes.</li>
-                <li class="tarjeta"><strong>Seguí el camión</strong> en el mapa el día de la entrega.</li>
-                <li class="tarjeta"><strong>Recibí el comprobante</strong> y las fotos cuando la entidad la recibe.</li>
-            </ol>
+        <section class="seccion" aria-labelledby="titulo-objetivos">
+            <p class="sobretitulo">Por qué DonaTrack</p>
+            <h2 id="titulo-objetivos">Nuestros objetivos</h2>
+            <div class="grilla">
+                <article class="tarjeta objetivo">
+                    <svg class="icono" aria-hidden="true"><use href="/img/iconos.svg#paquete"/></svg>
+                    <h3>Ordenar</h3>
+                    <p class="mb-0 suave">Un único registro de cada bien recibido, segmentado por subcategoría, sin duplicados ni planillas sueltas.</p>
+                </article>
+                <article class="tarjeta objetivo">
+                    <svg class="icono" aria-hidden="true"><use href="/img/iconos.svg#asignar"/></svg>
+                    <h3>Asignar mejor</h3>
+                    <p class="mb-0 suave">Algoritmos que cruzan donaciones con necesidades reales, priorizando a las entidades menos atendidas.</p>
+                </article>
+                <article class="tarjeta objetivo">
+                    <svg class="icono" aria-hidden="true"><use href="/img/iconos.svg#mapa"/></svg>
+                    <h3>Seguir cada entrega</h3>
+                    <p class="mb-0 suave">Rutas planificadas y camiones visibles en el mapa en tiempo real, con comprobante de entrega.</p>
+                </article>
+                <article class="tarjeta objetivo">
+                    <svg class="icono" aria-hidden="true"><use href="/img/iconos.svg#corazon"/></svg>
+                    <h3>Generar confianza</h3>
+                    <p class="mb-0 suave">Fotos de las entregas y estado de cada donación, para que quien dona sepa adónde llegó su ayuda.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="llamado" aria-labelledby="titulo-llamado" sec:authorize="isAnonymous()">
+            <div>
+                <h2 id="titulo-llamado" class="mb-0">¿Tenés algo para donar o tu organización necesita ayuda?</h2>
+                <p class="mb-0">Registrarte lleva dos minutos. Las entidades publican sus necesidades y las donaciones llegan a quien más las necesita.</p>
+            </div>
+            <div class="fila">
+                <a class="boton" href="/registro">Crear mi cuenta</a>
+                <a class="boton secundario" href="/registro/entidad">Registrar una entidad</a>
+            </div>
         </section>
     </div>
 </main>

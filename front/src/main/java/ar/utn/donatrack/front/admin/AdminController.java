@@ -5,6 +5,7 @@ import ar.utn.donatrack.front.api.ErrorApi;
 import ar.utn.donatrack.front.api.ServicioNoDisponible;
 import ar.utn.donatrack.front.cuenta.Cuerpos;
 import ar.utn.donatrack.front.web.Avisos;
+import ar.utn.donatrack.front.web.Estadisticas;
 import ar.utn.donatrack.front.web.Formularios;
 import ar.utn.donatrack.front.web.Multipartes;
 import org.springframework.stereotype.Controller;
@@ -45,6 +46,7 @@ class AdminController {
     @GetMapping
     String inicio(Model model) {
         model.addAttribute("pendientes", apis.donaciones().lista("/api/matchmaking/pendientes"));
+        model.addAttribute("estadisticas", Estadisticas.de(apis));
         try {
             model.addAttribute("monitoreo", apis.logistica().lista("/api/monitoreo"));
             model.addAttribute("entregasPendientes", apis.logistica().lista("/api/entregas?estado=PENDIENTE"));

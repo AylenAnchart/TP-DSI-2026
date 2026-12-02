@@ -54,6 +54,7 @@ class PublicoController {
         Map<String, Object> mes = resumen(30);
         model.addAttribute("entregadasMes", mes.getOrDefault("entregadas", "–"));
         model.addAttribute("entidadesMes", mes.getOrDefault("entidades", "–"));
+        model.addAttribute("entregadasTotal", resumen(3650).getOrDefault("entregadas", "–"));
         try {
             model.addAttribute("podio", apis.incentivos().get("/api/publico/podio"));
         } catch (RuntimeException e) {
