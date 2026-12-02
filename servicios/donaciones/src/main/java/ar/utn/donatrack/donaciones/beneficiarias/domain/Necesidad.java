@@ -1,6 +1,5 @@
 package ar.utn.donatrack.donaciones.beneficiarias.domain;
 
-import ar.utn.donatrack.contratos.errores.ReglaDeNegocioException;
 import ar.utn.donatrack.donaciones.compartido.domain.Textos;
 
 import java.time.Instant;
@@ -40,10 +39,7 @@ public abstract class Necesidad {
     }
 
     private static int validarCantidad(int cantidad) {
-        if (cantidad <= 0) {
-            throw new ReglaDeNegocioException("La cantidad requerida debe ser mayor a cero");
-        }
-        return cantidad;
+        return ar.utn.donatrack.donaciones.compartido.domain.Cantidades.validar(cantidad, "La cantidad requerida");
     }
 
     public abstract TipoNecesidad tipo();

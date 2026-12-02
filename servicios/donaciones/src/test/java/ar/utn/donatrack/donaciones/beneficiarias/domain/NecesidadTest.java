@@ -56,6 +56,16 @@ class NecesidadTest {
         assertThatThrownBy(() -> extraordinaria(escuela, SILLAS, "sillas", 0)).isInstanceOf(ReglaDeNegocioException.class);
     }
 
+    /** Pruebas exploratorias: se aceptaban 2.000.000.000 unidades, y sumar lo comprometido desbordaba el int. */
+    @Test
+    void laCantidadRequeridaTieneUnTope() {
+        assertThat(extraordinaria(escuela, SILLAS, "sillas", ar.utn.donatrack.donaciones.compartido.domain.Cantidades.MAXIMA).cantidadPendiente(HOY))
+                .isEqualTo(ar.utn.donatrack.donaciones.compartido.domain.Cantidades.MAXIMA);
+        assertThatThrownBy(() -> extraordinaria(escuela, SILLAS, "sillas", 2_000_000_000))
+                .isInstanceOf(ReglaDeNegocioException.class)
+                .hasMessageContaining("1.000.000");
+    }
+
     @Test
     void unaNecesidadDadaDeBajaNoAdmiteDonaciones() {
         NecesidadExtraordinaria sillas = extraordinaria(escuela, SILLAS, "sillas", 30);
