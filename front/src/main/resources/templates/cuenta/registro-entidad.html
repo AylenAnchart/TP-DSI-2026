@@ -19,7 +19,7 @@
             </div>
         </form>
     </div>
-    <script>document.addEventListener('DOMContentLoaded', () => DonaTrack.selectorUbicacion('selector', 'latitud', 'longitud'));</script>
+    <script th:attr="nonce=${cspNonce}">document.addEventListener('DOMContentLoaded', () => DonaTrack.selectorUbicacion('selector', 'latitud', 'longitud'));</script>
 </main>
 </body>
 </html>

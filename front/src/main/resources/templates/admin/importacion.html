@@ -32,7 +32,7 @@
             </div>
         </section>
     </div>
-    <script th:inline="javascript">
+    <script th:attr="nonce=${cspNonce}" th:inline="javascript">
         document.addEventListener('DOMContentLoaded', function () {
             const id = /*[[${importacion.id}]]*/ '';
             let estado = /*[[${importacion.estado}]]*/ 'EN_CURSO';

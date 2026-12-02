@@ -118,14 +118,14 @@
     </div>
 </dialog>
 
-<script src="/js/donatrack.js"></script>
+<script th:attr="nonce=${cspNonce}" src="/js/donatrack.js"></script>
 </body>
 </html>
 
 <!-- Recursos de mapas: se incluyen sólo en las páginas que los usan -->
 <th:block th:fragment="leaflet">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    <script th:attr="nonce=${cspNonce}" src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 </th:block>
 
 <!-- Paginación reutilizable -->

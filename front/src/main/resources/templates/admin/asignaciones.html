@@ -53,7 +53,7 @@
             </section>
         </div>
     </div>
-    <script>
+    <script th:attr="nonce=${cspNonce}">
         document.addEventListener('DOMContentLoaded', function () {
             const ids = ['w1', 'w2', 'w3'];
             const salida = document.getElementById('suma-pesos');

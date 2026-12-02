@@ -53,7 +53,7 @@
         </ol>
     </div>
 
-    <script th:inline="javascript">
+    <script th:attr="nonce=${cspNonce}" th:inline="javascript">
         document.addEventListener('DOMContentLoaded', function () {
             const ruta = /*[[${ruta}]]*/ {};
             const mapa = DonaTrack.mapa('mapa');

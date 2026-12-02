@@ -26,7 +26,7 @@
             </table>
         </div>
     </div>
-    <script th:inline="javascript">
+    <script th:attr="nonce=${cspNonce}" th:inline="javascript">
         document.addEventListener('DOMContentLoaded', function () {
             const entregas = /*[[${entregas}]]*/ [];
             const el = document.getElementById('mapa');

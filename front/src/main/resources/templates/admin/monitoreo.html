@@ -17,7 +17,7 @@
             </table>
         </div>
     </div>
-    <script>
+    <script th:attr="nonce=${cspNonce}">
         document.addEventListener('DOMContentLoaded', function () {
             document.getElementById('mapa').classList.remove('skeleton');
             const mapa = DonaTrack.mapa('mapa');
