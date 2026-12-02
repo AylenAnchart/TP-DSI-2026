@@ -284,6 +284,48 @@ tr:last-child td { border-bottom: 0; }
 .recorrido li:last-child::before { background: var(--c-acento); border-color: var(--c-acento-texto); }
 @keyframes trazar { from { transform: scaleX(0); } }
 
+/* Recorrido con avance (paneles): vía gris completa y, encima, la parte recorrida en azul hasta la parada actual. */
+.recorrido.con-avance::before { background: var(--c-borde-suave); animation: none; }
+.recorrido.con-avance::after { content: ""; position: absolute; left: 12.5%; top: 7px; height: 3px; width: calc(75% * var(--avance, 0));
+  background: var(--c-primario); transform-origin: left; animation: trazar 1.1s .3s ease-out both; }
+.recorrido.con-avance li { z-index: 1; }
+.recorrido.con-avance li:last-child { color: var(--c-texto-suave); font-weight: 400; }
+.recorrido.con-avance li::before, .recorrido.con-avance li:last-child::before { background: var(--c-superficie); border-color: var(--c-borde); }
+.recorrido.con-avance li.hecha::before { background: var(--c-primario); border-color: var(--c-primario); }
+.recorrido.con-avance li.actual { color: var(--c-texto); font-weight: 700; }
+.recorrido.con-avance li.actual::before { background: var(--c-acento); border-color: var(--c-acento-texto); }
+.recorrido.con-avance li.actual.cortada::before { background: var(--c-error); border-color: var(--c-error); }
+
+/* Encabezado de los paneles de donante y entidad: la misma banda azul de la portada, más baja. */
+.encabezado-mio { background: var(--c-primario-oscuro); color: #fff; margin-top: calc(-1 * var(--e-5)); padding: var(--e-6) 0; overflow-x: clip; }
+.encabezado-mio .contenedor { display: grid; gap: var(--e-6); align-items: center; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 960px) { .encabezado-mio .contenedor { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } }
+.encabezado-mio h1 { color: #fff; font-size: clamp(2.2rem, 1.4rem + 3vw, 3.4rem); margin-bottom: var(--e-3); }
+.encabezado-mio .lugar { color: var(--c-sobre-oscuro); margin-bottom: var(--e-4); }
+.resumen-mio { font-size: 1.15rem; line-height: 1.5; color: var(--c-sobre-oscuro); max-width: 46ch; margin-bottom: var(--e-5); }
+.resumen-mio strong { font-family: var(--f-titulos); font-stretch: 75%; font-size: 1.55em; line-height: 1; color: #fff; font-variant-numeric: tabular-nums; }
+.encabezado-mio .boton { background: var(--c-acento); color: var(--c-acento-texto); }
+.encabezado-mio .boton:hover { background: #ffcb2e; color: var(--c-acento-texto); }
+.encabezado-mio .boton.secundario { background: transparent; color: #fff; border-color: rgb(255 255 255 / .7); }
+.encabezado-mio .boton.secundario:hover { background: rgb(255 255 255 / .1); border-color: #fff; }
+.encabezado-mio .remito { transform: rotate(1deg); }
+.remito .estado { font-size: .8rem; }
+.remito-pie { display: flex; flex-wrap: wrap; gap: var(--e-4); margin: var(--e-5) 0 0; padding-top: var(--e-3); border-top: 1px dashed var(--c-borde); font-size: var(--f-chica); }
+
+/* Atajos: enlaces con raya superior, como los objetivos de la portada. */
+.atajos { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--e-5); grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); }
+.atajos a { display: block; text-decoration: none; color: var(--c-texto); border-top: 3px solid var(--c-primario); padding-top: var(--e-3); min-height: var(--tactil); }
+.atajos a:hover { border-top-color: var(--c-acento); color: var(--c-texto); }
+.atajos strong { display: block; font-family: var(--f-titulos); font-stretch: 75%; font-size: 1.35rem; color: var(--c-primario); }
+.atajos span { color: var(--c-texto-suave); font-size: var(--f-chica); }
+
+/* Necesidades de la entidad: cuánto de lo pedido ya llegó. */
+.pedidos { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--e-4); }
+.pedidos li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--e-1) var(--e-4); align-items: baseline; }
+.pedidos .progreso { grid-column: 1 / -1; height: 10px; border-radius: 2px; }
+.pedidos .progreso > span { border-radius: 2px; }
+.pedidos-cifra { font-variant-numeric: tabular-nums; color: var(--c-texto-suave); font-size: var(--f-chica); white-space: nowrap; }
+
 /* Cifras: una oración, no un tablero. */
 .cifras { font-size: clamp(1.15rem, 1rem + .7vw, 1.5rem); line-height: 1.45; max-width: 46ch; margin: var(--e-7) 0 0; }
 .cifras strong { font-family: var(--f-titulos); font-stretch: 75%; font-size: 1.6em; line-height: 1; color: var(--c-primario); font-variant-numeric: tabular-nums; }

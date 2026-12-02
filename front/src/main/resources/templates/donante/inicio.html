@@ -3,31 +3,76 @@
       th:replace="~{fragmentos/layout :: pagina(titulo='Mi espacio', contenido=~{::main})}">
 <body>
 <main id="contenido" tabindex="-1">
-    <div class="contenedor">
-        <h1>¡Hola, <span th:text="${usuario.nombre()}"></span>!</h1>
-        <p class="suave">Este es tu espacio para seguir el recorrido de tus donaciones.</p>
+    <section class="encabezado-mio" aria-labelledby="titulo-mio">
+        <div class="contenedor">
+            <div>
+                <h1 id="titulo-mio">Hola, <span th:text="${usuario.nombre()}"></span></h1>
+                <p class="resumen-mio" th:if="${metricas != null}">
+                    Donaste <strong th:text="${metricas.totalDonaciones}">0</strong> veces:
+                    <strong th:text="${metricas.totalBienes}">0</strong> bienes para
+                    <strong th:text="${metricas.organizacionesAyudadas}">0</strong> organizaciones.
+                    Tu categoría es <strong th:text="${metricas.categoria}">—</strong>.
+                </p>
+                <p class="resumen-mio" th:if="${metricas == null}">
+                    Acá vas a ver por dónde va cada cosa que donaste, desde el depósito hasta la entidad que la recibe.
+                </p>
+                <div class="fila">
+                    <a class="boton" href="/donante/seguimiento">Seguir el camión</a>
+                    <a class="boton secundario" href="/donante/donaciones">Ver todas mis donaciones</a>
+                </div>
+            </div>
 
-        <div class="grilla" th:if="${metricas != null}">
-            <div class="tarjeta kpi"><span class="valor" th:text="${metricas.totalDonaciones}"></span><span class="etiqueta">donaciones realizadas</span></div>
-            <div class="tarjeta kpi"><span class="valor" th:text="${metricas.totalBienes}"></span><span class="etiqueta">bienes donados</span></div>
-            <div class="tarjeta kpi"><span class="valor" th:text="${metricas.organizacionesAyudadas}"></span><span class="etiqueta">organizaciones ayudadas</span></div>
-            <div class="tarjeta kpi"><span class="valor texto" th:text="${metricas.categoria}"></span><span class="etiqueta">tu categoría</span></div>
+            <th:block th:with="u=${recientes == null or #lists.isEmpty(recientes) ? null : recientes[0]}">
+                <article class="remito" th:if="${u != null}" aria-labelledby="titulo-ultima">
+                    <header class="remito-cabeza">
+                        <h2 id="titulo-ultima">Tu última donación</h2>
+                        <span class="remito-numero" th:if="${u.id != null and #strings.length(u.id) > 28}"
+                              th:text="'N.º ' + ${#strings.toUpperCase(#strings.substring(u.id, 28))}"></span>
+                    </header>
+                    <dl class="remito-datos">
+                        <dt>Contenido</dt><dd th:text="${u.descripcionCorta}">Donación</dd>
+                        <dt>Registrada</dt><dd th:text="${@fmt.fecha(u.registradaEn)}">—</dd>
+                        <dt>Estado</dt>
+                        <dd><span class="estado" th:classappend="${@fmt.claseEstado(u.estado)}" th:text="${u.estadoEtiqueta}"></span></dd>
+                    </dl>
+                    <ol th:replace="~{fragmentos/recorrido :: avance(${u.estado})}"></ol>
+                    <p class="remito-pie">
+                        <a th:href="@{/donante/donaciones/{id}(id=${u.id})}">Ver el detalle</a>
+                        <a th:href="@{/donante/donaciones/{id}/comprobante(id=${u.id})}">Constancia de donación</a>
+                    </p>
+                </article>
+                <article class="remito remito-vacio" th:if="${u == null}" aria-labelledby="titulo-sin">
+                    <header class="remito-cabeza"><h2 id="titulo-sin">Tu primera donación</h2></header>
+                    <p>Todavía no registraste donaciones. Acercate al depósito de Medrano 951 y la cargamos en el momento.</p>
+                    <ol th:replace="~{fragmentos/recorrido :: avance('')}"></ol>
+                </article>
+            </th:block>
         </div>
+    </section>
 
+    <div class="contenedor">
         <th:block th:if="${estadisticas != null and estadisticas.total > 0}">
-            <section th:replace="~{fragmentos/graficos :: tablero(${estadisticas}, 'Tus donaciones por mes')}"></section>
+            <div class="seccion">
+                <section th:replace="~{fragmentos/graficos :: tablero(${estadisticas}, 'Tus donaciones por mes')}"></section>
+            </div>
         </th:block>
 
-        <div class="grilla mt-5">
-            <a class="tarjeta tarjeta-enlace" href="/donante/donaciones"><h2>📦 Mis donaciones</h2><p class="suave mb-0">Estado e historial de cada una.</p></a>
-            <a class="tarjeta tarjeta-enlace" href="/donante/seguimiento"><h2>🚚 Seguimiento</h2><p class="suave mb-0">Mirá el camión en el mapa.</p></a>
-            <a class="tarjeta tarjeta-enlace" href="/donante/entidades"><h2>🏫 Entidades</h2><p class="suave mb-0">Conocé quiénes necesitan ayuda.</p></a>
-            <a class="tarjeta tarjeta-enlace" href="/donante/incentivos" th:if="${usuario.esDonanteHumano()}"><h2>🏅 Incentivos</h2><p class="suave mb-0">Misiones e insignias.</p></a>
-        </div>
+        <section class="seccion" aria-labelledby="titulo-atajos">
+            <h2 id="titulo-atajos">Qué podés hacer</h2>
+            <ul class="atajos">
+                <li><a href="/donante/donaciones"><strong>Mis donaciones</strong><span>El estado y el historial de cada una.</span></a></li>
+                <li><a href="/donante/seguimiento"><strong>Seguimiento</strong><span>El camión en el mapa, en tiempo real.</span></a></li>
+                <li><a href="/donante/entidades"><strong>Entidades</strong><span>Quiénes necesitan ayuda y qué piden.</span></a></li>
+                <li th:if="${usuario.esDonanteHumano()}"><a href="/donante/incentivos"><strong>Incentivos</strong><span>Tus misiones e insignias.</span></a></li>
+            </ul>
+        </section>
 
-        <section class="seccion">
-            <h2>Últimas donaciones</h2>
-            <div class="tabla-envoltura" th:unless="${#lists.isEmpty(recientes)}">
+        <section class="seccion" aria-labelledby="titulo-recientes" th:if="${recientes != null and #lists.size(recientes) > 1}">
+            <div class="seccion-cabeza">
+                <h2 id="titulo-recientes">Tus donaciones recientes</h2>
+                <a href="/donante/donaciones">Ver todas</a>
+            </div>
+            <div class="tabla-envoltura">
                 <table class="apilable">
                     <thead><tr><th>Donación</th><th>Fecha</th><th>Estado</th><th><span class="sr-only">Acciones</span></th></tr></thead>
                     <tbody>
@@ -39,10 +84,6 @@
                     </tr>
                     </tbody>
                 </table>
-            </div>
-            <div class="vacio-ilustrado tarjeta" th:if="${#lists.isEmpty(recientes)}">
-                <img src="/img/vacio.svg" alt="" width="200" height="150">
-                <p class="mb-0">Todavía no registraste donaciones. Acercate al depósito de Medrano 951 🙌</p>
             </div>
         </section>
     </div>

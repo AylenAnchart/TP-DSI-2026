@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--
+  Recorrido Donante → Depósito → Camión → Entidad, marcado hasta la parada a la que llegó (según el estado de la
+  donación o de la entrega). Las paradas cumplidas van en azul, la actual en amarillo y, si el recorrido se cortó
+  (vencida, fallida, no recibida), la actual en rojo. El avance de la vía se pasa como variable CSS.
+-->
+<ol th:fragment="avance(estado)" class="recorrido con-avance"
+    th:with="p=${@fmt.paradaRecorrido(estado)}, cortado=${@fmt.recorridoCortado(estado)},
+             paradas=${ {'Donante', 'Depósito', 'Camión', 'Entidad'} }, avance=${(p - 1) / 3.0}"
+    th:style="'--avance:' + ${avance}"
+    th:aria-label="'Recorrido: va por ' + ${paradas[p - 1]} + (${cortado} ? ', se interrumpió' : '')">
+    <li th:each="nombre, i : ${paradas}"
+        th:classappend="${i.count < p} ? 'hecha' : (${i.count == p} ? (${cortado} ? 'actual cortada' : 'actual') : 'pendiente')"
+        th:attr="aria-current=${i.count == p} ? 'step' : null"
+        th:text="${nombre}">Parada</li>
+</ol>
+</body>
+</html>

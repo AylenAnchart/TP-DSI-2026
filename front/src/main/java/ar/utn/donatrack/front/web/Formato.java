@@ -77,6 +77,30 @@ public class Formato {
         }
     }
 
+    /**
+     * Hasta qué parada del recorrido Donante → Depósito → Camión → Entidad llegó una donación (1 a 4).
+     * Vencida se quedó en el depósito; una entrega fallida, en el camión. Acepta también los estados de
+     * las entregas de Logística (pendiente, planificada, no recibida...).
+     */
+    public int paradaRecorrido(Object estado) {
+        return switch (String.valueOf(estado)) {
+            case "EN_DEPOSITO", "ASIGNADA", "LISTA_PARA_ENTREGAR", "VENCIDA",
+                 "PENDIENTE", "EN_PLANIFICACION", "PLANIFICADA", "CANCELADA" -> 2;
+            case "EN_TRASLADO", "ENTREGA_FALLIDA", "NO_RECIBIDA" -> 3;
+            case "ENTREGADA" -> 4;
+            default -> 1;
+        };
+    }
+
+    /** El recorrido se cortó: la donación no va a llegar a la entidad por este camino. */
+    public boolean recorridoCortado(Object estado) {
+        String e = String.valueOf(estado);
+        return switch (e) {
+            case "VENCIDA", "ENTREGA_FALLIDA", "NO_RECIBIDA", "CANCELADA" -> true;
+            default -> false;
+        };
+    }
+
     public String claseEstado(Object estado) {
         return CLASE_ESTADO.getOrDefault(String.valueOf(estado), "neutro");
     }

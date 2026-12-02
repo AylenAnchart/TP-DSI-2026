@@ -3,27 +3,84 @@
       th:replace="~{fragmentos/layout :: pagina(titulo='Mi entidad', contenido=~{::main})}">
 <body>
 <main id="contenido" tabindex="-1">
+    <section class="encabezado-mio" aria-labelledby="titulo-entidad"
+             th:with="enCamino=${entregas.?[estado == 'EN_TRASLADO']}, recibidas=${entregas.?[estado == 'ENTREGADA']}">
+        <div class="contenedor">
+            <div>
+                <h1 id="titulo-entidad" th:text="${entidad.razonSocial}">Entidad</h1>
+                <p class="lugar" th:text="${entidad.direccionFormateada}"></p>
+                <p class="resumen-mio">
+                    Tienen <strong th:text="${#lists.size(necesidades)}">0</strong> necesidades publicadas,
+                    <strong th:text="${#lists.size(enCamino)}">0</strong> entregas en camino y ya recibieron
+                    <strong th:text="${#lists.size(recibidas)}">0</strong> donaciones.
+                </p>
+                <div class="fila">
+                    <a class="boton" href="/entidad/necesidades">Publicar una necesidad</a>
+                    <a class="boton secundario" href="/entidad/donaciones" th:if="${!#lists.isEmpty(enCamino)}">Confirmar una recepción</a>
+                    <a class="boton secundario" href="/entidad/donaciones" th:if="${#lists.isEmpty(enCamino)}">Ver lo recibido</a>
+                </div>
+            </div>
+
+            <!-- El remito de lo que viene en camino; si no hay, el de lo último que llegó. -->
+            <th:block th:with="u=${!#lists.isEmpty(enCamino) ? enCamino[0] : (#lists.isEmpty(recibidas) ? null : recibidas[0])}">
+                <article class="remito" th:if="${u != null}" aria-labelledby="titulo-remito">
+                    <header class="remito-cabeza">
+                        <h2 id="titulo-remito" th:text="${u.estado == 'EN_TRASLADO'} ? 'Viene en camino' : 'Lo último que llegó'">Entrega</h2>
+                        <span class="remito-numero" th:if="${u.patente != null}" th:text="'Camión ' + ${u.patente}"></span>
+                    </header>
+                    <dl class="remito-datos">
+                        <dt>Contenido</dt><dd th:text="${u.descripcion}">Donación</dd>
+                        <th:block th:if="${u.donanteNombre != null}"><dt>Donó</dt><dd th:text="${u.donanteNombre}"></dd></th:block>
+                    </dl>
+                    <ol th:replace="~{fragmentos/recorrido :: avance(${u.estado})}"></ol>
+                    <p class="remito-pie" th:if="${u.estado == 'EN_TRASLADO'}">
+                        <a href="/entidad/seguimiento">Ver el camión en el mapa</a>
+                        <a href="/entidad/donaciones">Confirmar cuando llegue</a>
+                    </p>
+                </article>
+                <article class="remito remito-vacio" th:if="${u == null}" aria-labelledby="titulo-sin">
+                    <header class="remito-cabeza"><h2 id="titulo-sin">Todavía no hay entregas</h2></header>
+                    <p>Cuando les asignemos una donación vas a ver acá por dónde va, hasta que el camión llegue a la puerta.</p>
+                    <ol th:replace="~{fragmentos/recorrido :: avance('')}"></ol>
+                </article>
+            </th:block>
+        </div>
+    </section>
+
     <div class="contenedor">
-        <h1 th:text="${entidad.razonSocial}"></h1>
-        <p class="suave" th:text="${entidad.direccionFormateada}"></p>
-        <div class="grilla">
-            <div class="tarjeta kpi"><span class="valor" th:text="${#lists.size(necesidades)}"></span><span class="etiqueta">necesidades activas</span></div>
-            <div class="tarjeta kpi"><span class="valor" th:text="${#lists.size(entregas.?[estado == 'EN_TRASLADO'])}"></span><span class="etiqueta">entregas en camino</span></div>
-            <div class="tarjeta kpi"><span class="valor" th:text="${#lists.size(entregas.?[estado == 'ENTREGADA'])}"></span><span class="etiqueta">donaciones recibidas</span></div>
-        </div>
-        <div class="banner aviso mt-5" th:if="${#lists.size(entregas.?[estado == 'EN_TRASLADO']) > 0}">
-            🚚 Tenés donaciones en camino. <a href="/entidad/seguimiento">Seguí el camión</a> y
-            <a href="/entidad/donaciones">confirmá la recepción</a> cuando lleguen.
-        </div>
+        <section class="seccion" aria-labelledby="titulo-pedidos" th:unless="${#lists.isEmpty(necesidades)}">
+            <div class="seccion-cabeza">
+                <h2 id="titulo-pedidos">Lo que pidieron y cuánto llegó</h2>
+                <a href="/entidad/necesidades">Administrar necesidades</a>
+            </div>
+            <ul class="pedidos">
+                <li th:each="n : ${necesidades}"
+                    th:with="pedido=${n.cantidadRequerida ?: 0}, llego=${n.cantidadRecibida ?: 0},
+                             pct=${pedido > 0 ? (llego * 100 / pedido > 100 ? 100 : llego * 100 / pedido) : 0}">
+                    <strong th:text="${n.descripcion}">Necesidad</strong>
+                    <span class="pedidos-cifra" th:text="${llego} + ' de ' + ${pedido} + ' ' + ${n.unidad}">0 de 0</span>
+                    <div class="progreso" role="progressbar" aria-valuemin="0" aria-valuemax="100"
+                         th:aria-valuenow="${pct}" th:aria-label="'Recibido de ' + ${n.descripcion}">
+                        <span th:style="'width:' + ${pct} + '%'"></span>
+                    </div>
+                </li>
+            </ul>
+        </section>
+
         <th:block th:if="${estadisticas != null and estadisticas.total > 0}">
-            <section th:replace="~{fragmentos/graficos :: tablero(${estadisticas}, 'Donaciones asignadas por mes')}"></section>
+            <div class="seccion">
+                <section th:replace="~{fragmentos/graficos :: tablero(${estadisticas}, 'Donaciones asignadas por mes')}"></section>
+            </div>
         </th:block>
 
-        <div class="grilla mt-5">
-            <a class="tarjeta tarjeta-enlace" href="/entidad/necesidades"><h2>📝 Necesidades</h2><p class="suave mb-0">Publicá lo que necesitan.</p></a>
-            <a class="tarjeta tarjeta-enlace" href="/entidad/donaciones"><h2>📦 Donaciones</h2><p class="suave mb-0">Estado y confirmación de recepción.</p></a>
-            <a class="tarjeta tarjeta-enlace" href="/entidad/seguimiento"><h2>🗺️ Seguimiento</h2><p class="suave mb-0">Camiones en camino.</p></a>
-        </div>
+        <section class="seccion" aria-labelledby="titulo-atajos">
+            <h2 id="titulo-atajos">Qué pueden hacer</h2>
+            <ul class="atajos">
+                <li><a href="/entidad/necesidades"><strong>Necesidades</strong><span>Publicar y actualizar lo que necesitan.</span></a></li>
+                <li><a href="/entidad/donaciones"><strong>Donaciones</strong><span>El estado de cada una y la confirmación de recepción.</span></a></li>
+                <li><a href="/entidad/seguimiento"><strong>Seguimiento</strong><span>Los camiones que vienen en camino.</span></a></li>
+            </ul>
+        </section>
     </div>
 </main>
 </body>
