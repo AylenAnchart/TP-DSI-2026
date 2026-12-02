@@ -7,6 +7,7 @@ import ar.utn.donatrack.autenticacion.usuarios.application.EmitirTokenServicio;
 import ar.utn.donatrack.autenticacion.usuarios.application.GeneradorSecretos;
 import ar.utn.donatrack.autenticacion.usuarios.application.HasheadorClaves;
 import ar.utn.donatrack.autenticacion.usuarios.application.IniciarSesion;
+import ar.utn.donatrack.autenticacion.usuarios.application.IniciarSesionSocial;
 import ar.utn.donatrack.autenticacion.usuarios.application.RegistrarUsuario;
 import ar.utn.donatrack.autenticacion.usuarios.application.RegistrarUsuariosEnLote;
 import ar.utn.donatrack.autenticacion.usuarios.domain.UsuarioRepositorio;
@@ -63,6 +64,11 @@ public class ConfiguracionAutenticacion {
     }
 
     @Bean
+    IniciarSesionSocial iniciarSesionSocial(UsuarioRepositorio r, EmisorTokens e) {
+        return new IniciarSesionSocial(r, e);
+    }
+
+    @Bean
     RegistrarUsuario registrarUsuario(UsuarioRepositorio r, HasheadorClaves h, GeneradorSecretos s, Clock reloj) {
         return new RegistrarUsuario(r, h, s, reloj);
     }
@@ -93,6 +99,9 @@ public class ConfiguracionAutenticacion {
                 .csrf(c -> c.disable())
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(a -> a
+                        // Entrega una sesión a partir de un email: sólo con token de servicio (y el caso de uso
+                        // exige además que sea el del front). Va ANTES del permitAll de /api/auth/**.
+                        .requestMatchers(HttpMethod.POST, "/api/auth/social").hasRole("SERVICIO")
                         .requestMatchers("/api/auth/**", "/.well-known/**", "/actuator/health/**", "/actuator/prometheus",
                                 "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/usuarios/**").hasAnyRole("SERVICIO", "ADMIN")

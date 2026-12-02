@@ -116,6 +116,44 @@ class CasosDeUsoUsuariosTest {
                 .ejecutar(new NuevoUsuario(email, "Nombre", rol, null, referencia, "Donar2026"));
     }
 
+    // ---- Login social (bonus): el front ya verificó la identidad con Google y canjea el email verificado.
+
+    @Test
+    void elFrontCanjeaUnEmailVerificadoPorLaSesionDeLaCuentaExistente() {
+        conCuenta("ana@mail.com", Rol.DONANTE, "donante-1");
+
+        Sesion s = new IniciarSesionSocial(repositorio, emisor).ejecutar("  ANA@mail.com ", "servicio:front");
+
+        assertThat(s.token().accessToken()).isEqualTo("jwt-ana@mail.com");
+        assertThat(s.referencia()).isEqualTo("donante-1");
+    }
+
+    @Test
+    void ningunOtroServicioPuedeCanjearUnEmailPorUnaSesion() {
+        conCuenta("ana@mail.com", Rol.DONANTE, "donante-1");
+
+        assertThatThrownBy(() -> new IniciarSesionSocial(repositorio, emisor).ejecutar("ana@mail.com", "servicio:donaciones"))
+                .isInstanceOf(ar.utn.donatrack.contratos.errores.OperacionNoPermitidaException.class);
+        assertThatThrownBy(() -> new IniciarSesionSocial(repositorio, emisor).ejecutar("ana@mail.com", null))
+                .isInstanceOf(ar.utn.donatrack.contratos.errores.OperacionNoPermitidaException.class);
+    }
+
+    @Test
+    void unEmailSinCuentaNoCreaNadaYPideRegistrarse() {
+        assertThatThrownBy(() -> new IniciarSesionSocial(repositorio, emisor).ejecutar("nadie@mail.com", "servicio:front"))
+                .isInstanceOf(ReglaDeNegocioException.class).hasMessageContaining("registrate");
+        assertThat(repositorio.existeEmail("nadie@mail.com")).isFalse();
+    }
+
+    @Test
+    void unaCuentaDadaDeBajaTampocoIngresaConGoogle() {
+        conCuenta("comedor@mail.com", Rol.BENEFICIARIA, "entidad-1");
+        new DarDeBajaCuentas(repositorio).ejecutar("entidad-1", Set.of("ROLE_SERVICIO"));
+
+        assertThatThrownBy(() -> new IniciarSesionSocial(repositorio, emisor).ejecutar("comedor@mail.com", "servicio:front"))
+                .hasMessageContaining("baja");
+    }
+
     @Test
     void laBajaImpideIngresarConTodasLasCuentasDeEsaReferencia() {
         conCuenta("comedor@mail.com", Rol.BENEFICIARIA, "entidad-1");

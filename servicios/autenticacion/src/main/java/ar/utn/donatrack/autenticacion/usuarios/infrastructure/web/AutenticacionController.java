@@ -4,6 +4,9 @@ import ar.utn.donatrack.autenticacion.usuarios.application.ActivarCuenta;
 import ar.utn.donatrack.autenticacion.usuarios.application.CredencialesInvalidasException;
 import ar.utn.donatrack.autenticacion.usuarios.application.EmitirTokenServicio;
 import ar.utn.donatrack.autenticacion.usuarios.application.IniciarSesion;
+import ar.utn.donatrack.autenticacion.usuarios.application.IniciarSesionSocial;
+import jakarta.validation.constraints.Email;
+import org.springframework.security.core.Authentication;
 import ar.utn.donatrack.autenticacion.usuarios.application.Sesion;
 import ar.utn.donatrack.autenticacion.usuarios.application.TokenEmitido;
 import ar.utn.donatrack.autenticacion.usuarios.infrastructure.seguridad.ClavesRsa;
@@ -24,13 +27,15 @@ import java.util.Map;
 class AutenticacionController {
 
     private final IniciarSesion iniciarSesion;
+    private final IniciarSesionSocial iniciarSesionSocial;
     private final ActivarCuenta activarCuenta;
     private final EmitirTokenServicio emitirTokenServicio;
     private final ClavesRsa claves;
 
-    AutenticacionController(IniciarSesion iniciarSesion, ActivarCuenta activarCuenta,
+    AutenticacionController(IniciarSesion iniciarSesion, IniciarSesionSocial iniciarSesionSocial, ActivarCuenta activarCuenta,
                             EmitirTokenServicio emitirTokenServicio, ClavesRsa claves) {
         this.iniciarSesion = iniciarSesion;
+        this.iniciarSesionSocial = iniciarSesionSocial;
         this.activarCuenta = activarCuenta;
         this.emitirTokenServicio = emitirTokenServicio;
         this.claves = claves;
@@ -48,6 +53,16 @@ class AutenticacionController {
     @PostMapping("/api/auth/login")
     Sesion login(@Valid @RequestBody LoginRequest req) {
         return iniciarSesion.ejecutar(req.email(), req.clave());
+    }
+
+    record LoginSocialRequest(@NotBlank @Email String email) {
+    }
+
+    /** Canje del email verificado por Google por la sesión de la cuenta. Sólo lo llama el front (ver caso de uso). */
+    @PostMapping("/api/auth/social")
+    Sesion loginSocial(@Valid @RequestBody LoginSocialRequest req,
+                       Authentication auth) {
+        return iniciarSesionSocial.ejecutar(req.email(), auth == null ? null : auth.getName());
     }
 
     @PostMapping("/api/auth/activacion")

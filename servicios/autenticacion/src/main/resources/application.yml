@@ -24,6 +24,7 @@ donatrack:
       donaciones: ${SECRETO_DONACIONES:secreto-donaciones-local}
       logistica: ${SECRETO_LOGISTICA:secreto-logistica-local}
       incentivos: ${SECRETO_INCENTIVOS:secreto-incentivos-local}
+      front: ${SECRETO_FRONT:secreto-front-local}   # sólo lo usa el login social (POST /api/auth/social)
 
 management:
   health:
