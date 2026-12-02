@@ -161,7 +161,7 @@
           puntos.push([p.latitud, p.longitud]);
         });
         if (r.recorrido && r.recorrido.length > 1) {
-          L.polyline(r.recorrido, { color: '#0f766e', weight: 4, opacity: .7 }).addTo(capa);
+          L.polyline(r.recorrido, { color: '#0b4a8b', weight: 4, opacity: .7 }).addTo(capa);
         }
         if (r.ultimaPosicion) {
           const pos = [r.ultimaPosicion.latitud, r.ultimaPosicion.longitud];

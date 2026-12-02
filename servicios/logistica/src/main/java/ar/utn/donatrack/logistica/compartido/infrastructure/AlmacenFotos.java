@@ -71,7 +71,7 @@ public class AlmacenFotos {
      */
     public String guardarSvg(String nombre, String texto, String color) {
         String rotulo = escaparXml(texto);
-        String tinte = color.matches("#[0-9a-fA-F]{6}") ? color : "#0f766e";
+        String tinte = color.matches("#[0-9a-fA-F]{6}") ? color : "#0b4a8b";
         String svg = """
                 <svg xmlns="http://www.w3.org/2000/svg" width="640" height="420" viewBox="0 0 640 420">
                   <title>Entrega de %2$s</title>
@@ -79,10 +79,10 @@ public class AlmacenFotos {
                   <rect x="0" y="300" width="640" height="120" fill="#000000" opacity=".12"/>
                   <path d="M40 300h560" stroke="#ffffff" stroke-opacity=".35" stroke-width="3" stroke-dasharray="14 12"/>
                   <g transform="translate(70 180)">
-                    <rect x="0" y="40" width="80" height="80" rx="6" fill="#fdba74" stroke="#9a3412" stroke-width="3"/>
-                    <rect x="70" y="64" width="64" height="56" rx="6" fill="#fed7aa" stroke="#9a3412" stroke-width="3"/>
-                    <rect x="20" y="0" width="66" height="44" rx="6" fill="#ffedd5" stroke="#9a3412" stroke-width="3"/>
-                    <path d="M53 34s-12-7-12-15a6.5 6.5 0 0 1 12-3 6.5 6.5 0 0 1 12 3c0 8-12 15-12 15z" fill="#c2410c"/>
+                    <rect x="0" y="40" width="80" height="80" rx="6" fill="#b5854b" stroke="#6b4a22" stroke-width="3"/>
+                    <rect x="70" y="64" width="64" height="56" rx="6" fill="#c99a62" stroke="#6b4a22" stroke-width="3"/>
+                    <rect x="20" y="0" width="66" height="44" rx="6" fill="#d8b07c" stroke="#6b4a22" stroke-width="3"/>
+                    <path d="M53 34s-12-7-12-15a6.5 6.5 0 0 1 12-3 6.5 6.5 0 0 1 12 3c0 8-12 15-12 15z" fill="#f5b800"/>
                   </g>
                   <g transform="translate(250 210)">
                     <rect x="0" y="0" width="130" height="70" rx="8" fill="#ffffff"/>

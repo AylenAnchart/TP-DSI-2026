@@ -65,7 +65,7 @@ class SembradorDatosDemo implements ApplicationRunner {
         log.info("Datos demo de logística: 2 camiones y {} entregas históricas", entregadas.size());
     }
 
-    private static final String[] COLORES = {"#0f766e", "#115e59", "#1f2937", "#4b5563"}; // paleta de la app: teal y grafito
+    private static final String[] COLORES = {"#0b4a8b", "#083766", "#1c2430", "#3d5a80"}; // paleta de la app: azul cartel y grafito
 
     private static final Map<UUID, Destino> DESTINOS = ENTIDADES.stream().collect(Collectors.toMap(EntidadDemo::id,
             e -> new Destino(e.razonSocial(), e.direccion(), e.latitud(), e.longitud())));
