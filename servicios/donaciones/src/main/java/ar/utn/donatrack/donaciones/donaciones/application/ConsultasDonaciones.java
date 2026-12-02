@@ -20,19 +20,23 @@ public class ConsultasDonaciones {
     }
 
     public Pagina<Donacion> buscar(FiltroDonaciones filtro, int pagina, int tamanio, Solicitante s) {
-        FiltroDonaciones efectivo = filtro;
-        if (!s.esAdmin()) {
-            if ("DONANTE".equals(s.rol())) {
-                efectivo = new FiltroDonaciones(s.referencia(), filtro.entidadId(), filtro.estado(), filtro.categoria(),
-                        filtro.subcategoriaId());
-            } else if ("BENEFICIARIA".equals(s.rol())) {
-                efectivo = new FiltroDonaciones(filtro.donanteId(), s.referencia(), filtro.estado(), filtro.categoria(),
-                        filtro.subcategoriaId());
-            } else {
-                throw new OperacionNoPermitidaException("No podés consultar donaciones");
-            }
+        return donaciones.buscar(acotado(filtro, s), pagina, Math.min(Math.max(tamanio, 1), 100));
+    }
+
+    /** El filtro que puede usar cada actor: el donante sólo lo que donó, la entidad sólo lo que recibe. */
+    static FiltroDonaciones acotado(FiltroDonaciones filtro, Solicitante s) {
+        if (s.esAdmin()) {
+            return filtro;
         }
-        return donaciones.buscar(efectivo, pagina, Math.min(Math.max(tamanio, 1), 100));
+        if ("DONANTE".equals(s.rol())) {
+            return new FiltroDonaciones(s.referencia(), filtro.entidadId(), filtro.estado(), filtro.categoria(),
+                    filtro.subcategoriaId());
+        }
+        if ("BENEFICIARIA".equals(s.rol())) {
+            return new FiltroDonaciones(filtro.donanteId(), s.referencia(), filtro.estado(), filtro.categoria(),
+                    filtro.subcategoriaId());
+        }
+        throw new OperacionNoPermitidaException("No podés consultar donaciones");
     }
 
     public Donacion detalle(UUID id, Solicitante s) {

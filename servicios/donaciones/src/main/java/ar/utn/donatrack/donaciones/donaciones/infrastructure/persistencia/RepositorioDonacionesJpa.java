@@ -5,6 +5,7 @@ import ar.utn.donatrack.donaciones.donaciones.domain.Donacion;
 import ar.utn.donatrack.donaciones.donaciones.domain.DonacionRepositorio;
 import ar.utn.donatrack.donaciones.donaciones.domain.EstadoDonacion;
 import ar.utn.donatrack.donaciones.donaciones.domain.FiltroDonaciones;
+import ar.utn.donatrack.donaciones.donaciones.domain.ResumenDonacion;
 import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -37,6 +38,13 @@ interface DonacionJpaRepository extends JpaRepository<DonacionJpa, UUID>, JpaSpe
     List<DonacionJpa> findByEstadoAndEntregadaEnAfterOrderByEntregadaEnDesc(EstadoDonacion estado, Instant desde, Pageable p);
 
     long countByEntidadIdAndEstadoIn(UUID entidadId, Collection<EstadoDonacion> estados);
+
+    // Proyección: sólo cuatro columnas, sin cargar bienes ni historial (estadísticas de los paneles).
+    @Query("select new ar.utn.donatrack.donaciones.donaciones.domain.ResumenDonacion(d.estado, d.categoriaNombre, d.registradaEn, d.cantidadTotal) "
+            + "from DonacionJpa d where (:donante is null or d.donanteId = :donante) and (:entidad is null or d.entidadId = :entidad) "
+            + "and (:estado is null or d.estado = :estado) and (:categoria is null or d.categoriaNombre = :categoria)")
+    List<ResumenDonacion> resumir(@Param("donante") UUID donante, @Param("entidad") UUID entidad,
+                                  @Param("estado") EstadoDonacion estado, @Param("categoria") String categoria);
 }
 
 /** Adaptador del puerto de beneficiarias: entregas todavía no recibidas por una entidad. */
@@ -130,5 +138,12 @@ class RepositorioDonacionesJpa implements DonacionRepositorio {
     public List<Donacion> entregadasDesde(Instant desde, int limite) {
         return jpa.findByEstadoAndEntregadaEnAfterOrderByEntregadaEnDesc(EstadoDonacion.ENTREGADA, desde, PageRequest.of(0, limite))
                 .stream().map(DonacionJpa::aDominio).toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ResumenDonacion> resumir(FiltroDonaciones f) {
+        String categoria = f.categoria() == null || f.categoria().isBlank() ? null : f.categoria();
+        return jpa.resumir(f.donanteId(), f.entidadId(), f.estado(), categoria);
     }
 }

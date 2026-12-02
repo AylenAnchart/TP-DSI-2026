@@ -4,6 +4,7 @@ import ar.utn.donatrack.donaciones.compartido.infrastructure.AlmacenFotos;
 import ar.utn.donatrack.donaciones.compartido.infrastructure.web.DtosComunes.PaginaDto;
 import ar.utn.donatrack.donaciones.compartido.infrastructure.web.Solicitantes;
 import ar.utn.donatrack.donaciones.donaciones.application.ActualizarDonacion;
+import ar.utn.donatrack.donaciones.donaciones.application.ConsultarEstadisticas;
 import ar.utn.donatrack.donaciones.donaciones.application.ConsultasDonaciones;
 import ar.utn.donatrack.donaciones.donaciones.application.DevolverADeposito;
 import ar.utn.donatrack.donaciones.donaciones.application.EliminarDonacion;
@@ -12,6 +13,7 @@ import ar.utn.donatrack.donaciones.donaciones.application.RegistrarCargaDonacion
 import ar.utn.donatrack.donaciones.donaciones.domain.BienDeclarado;
 import ar.utn.donatrack.donaciones.donaciones.domain.CargaDonacion;
 import ar.utn.donatrack.donaciones.donaciones.domain.Donacion;
+import ar.utn.donatrack.donaciones.donaciones.domain.EstadisticasDonaciones;
 import ar.utn.donatrack.donaciones.donaciones.domain.EstadoDonacion;
 import ar.utn.donatrack.donaciones.donaciones.domain.EstadoUso;
 import ar.utn.donatrack.donaciones.donaciones.domain.FiltroDonaciones;
@@ -59,10 +61,12 @@ class DonacionesController {
     private final DevolverADeposito devolverADeposito;
     private final ConsultasDonaciones consultas;
     private final AlmacenFotos fotos;
+    private final ConsultarEstadisticas estadisticas;
 
     DonacionesController(RegistrarCargaDonacion registrarCarga, ActualizarDonacion actualizar, EliminarDonacion eliminar,
                          MarcarDonacionVencida marcarVencida, DevolverADeposito devolverADeposito,
-                         ConsultasDonaciones consultas, AlmacenFotos fotos) {
+                         ConsultasDonaciones consultas, AlmacenFotos fotos,
+                         ConsultarEstadisticas estadisticas) {
         this.registrarCarga = registrarCarga;
         this.actualizar = actualizar;
         this.eliminar = eliminar;
@@ -70,6 +74,7 @@ class DonacionesController {
         this.devolverADeposito = devolverADeposito;
         this.consultas = consultas;
         this.fotos = fotos;
+        this.estadisticas = estadisticas;
     }
 
     record BienRequest(@NotBlank @Size(max = 500) String descripcion, @NotNull UUID subcategoriaId, @Positive int cantidad,
@@ -133,6 +138,26 @@ class DonacionesController {
                                     Authentication auth) {
         return PaginaDto.de(consultas.buscar(new FiltroDonaciones(donanteId, entidadId, estado, categoria, subcategoriaId),
                 pagina, tamanio, Solicitantes.de(auth)).mapear(DonacionVista::de));
+    }
+
+    record ConteoVista(String clave, String etiqueta, long cantidad) {
+    }
+
+    record EstadisticasVista(long total, long bienes, List<ConteoVista> porMes, List<ConteoVista> porEstado,
+                             List<ConteoVista> porCategoria) {
+        static EstadisticasVista de(EstadisticasDonaciones e) {
+            return new EstadisticasVista(e.total(), e.bienes(),
+                    e.porMes().stream().map(c -> new ConteoVista(c.clave(), c.clave(), c.cantidad())).toList(),
+                    e.porEstado().stream().map(c -> new ConteoVista(c.clave(), EstadoDonacion.valueOf(c.clave()).etiqueta(),
+                            c.cantidad())).toList(),
+                    e.porCategoria().stream().map(c -> new ConteoVista(c.clave(), c.clave(), c.cantidad())).toList());
+        }
+    }
+
+    /** Totales para los gráficos de los paneles; cada actor ve las de lo suyo. */
+    @GetMapping("/api/donaciones/estadisticas")
+    EstadisticasVista estadisticas(Authentication auth) {
+        return EstadisticasVista.de(estadisticas.ejecutar(Solicitantes.de(auth)));
     }
 
     @GetMapping("/api/donaciones/{id}")

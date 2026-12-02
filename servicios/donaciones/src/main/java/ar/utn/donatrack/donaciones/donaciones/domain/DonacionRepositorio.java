@@ -29,4 +29,7 @@ public interface DonacionRepositorio {
     Map<UUID, Integer> entregadasPorEntidadDesde(Instant desde);
 
     List<Donacion> entregadasDesde(Instant desde, int limite);
+
+    /** Proyección liviana de las donaciones que cumplen el filtro, para estadísticas. */
+    List<ResumenDonacion> resumir(FiltroDonaciones filtro);
 }

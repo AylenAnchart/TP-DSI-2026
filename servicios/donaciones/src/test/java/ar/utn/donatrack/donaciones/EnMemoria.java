@@ -19,6 +19,7 @@ import ar.utn.donatrack.donaciones.donaciones.domain.Donacion;
 import ar.utn.donatrack.donaciones.donaciones.domain.DonacionRepositorio;
 import ar.utn.donatrack.donaciones.donaciones.domain.EstadoDonacion;
 import ar.utn.donatrack.donaciones.donaciones.domain.FiltroDonaciones;
+import ar.utn.donatrack.donaciones.donaciones.domain.ResumenDonacion;
 import ar.utn.donatrack.donaciones.donantes.domain.Donante;
 import ar.utn.donatrack.donaciones.donantes.domain.DonanteRepositorio;
 import ar.utn.donatrack.donaciones.importacion.domain.Importacion;
@@ -101,6 +102,15 @@ public final class EnMemoria {
         public List<Donacion> enEstado(EstadoDonacion e) { return datos.values().stream().filter(d -> d.estado() == e).toList(); }
         public Map<UUID, Integer> entregadasPorEntidadDesde(Instant desde) { return Map.of(); }
         public List<Donacion> entregadasDesde(Instant desde, int limite) { return List.of(); }
+        public FiltroDonaciones ultimoFiltroResumen;
+        public List<ResumenDonacion> resumir(FiltroDonaciones f) {
+            ultimoFiltroResumen = f;
+            return datos.values().stream()
+                    .filter(d -> f.donanteId() == null || f.donanteId().equals(d.donanteId()))
+                    .filter(d -> f.entidadId() == null || f.entidadId().equals(d.entidadId()))
+                    .map(d -> new ResumenDonacion(d.estado(), d.categoriaNombre(), d.registradaEn(), d.cantidadTotal()))
+                    .toList();
+        }
     }
 
     public static class Resultados implements ResultadoMatchmakingRepositorio {

@@ -153,6 +153,30 @@ class DonacionesApiIntegracionTest {
                 .andExpect(jsonPath("$.historial.length()").value(2));
     }
 
+    /** Entrega final: los paneles muestran gráficos con las estadísticas de lo que cada actor puede ver. */
+    @Test
+    void lasEstadisticasDelDonanteSoloCuentanSusDonaciones() throws Exception {
+        String donanteId = registrarDonante("estadisticas" + UUID.randomUUID() + "@mail.com");
+        String carga = """
+                {"donanteId":"%s","bienes":[{"descripcion":"Silla","subcategoriaId":"%s","cantidad":7,"estadoUso":"USADO"}]}"""
+                .formatted(donanteId, sillas.id());
+        mvc.perform(post("/api/donaciones").with(admin()).contentType(MediaType.APPLICATION_JSON).content(carga))
+                .andExpect(status().isCreated());
+
+        mvc.perform(get("/api/donaciones/estadisticas").with(donante(donanteId)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").value(1))
+                .andExpect(jsonPath("$.bienes").value(7))
+                .andExpect(jsonPath("$.porMes.length()").value(6))
+                .andExpect(jsonPath("$.porEstado[0].clave").value("EN_DEPOSITO"))
+                .andExpect(jsonPath("$.porEstado[0].etiqueta").value("En depósito"))
+                .andExpect(jsonPath("$.porCategoria[0].cantidad").value(1));
+        // La administración ve también las de los demás.
+        mvc.perform(get("/api/donaciones/estadisticas").with(admin()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").value(org.hamcrest.Matchers.greaterThanOrEqualTo(1)));
+    }
+
     /** Pruebas exploratorias: en el registro y en las necesidades un texto largo daba un 409 genérico. */
     @Test
     void enElRegistroYLasNecesidadesUnTextoLargoEsUn400ConElCampo() throws Exception {

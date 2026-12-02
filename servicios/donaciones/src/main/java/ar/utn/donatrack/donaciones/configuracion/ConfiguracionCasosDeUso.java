@@ -36,6 +36,7 @@ import ar.utn.donatrack.donaciones.compartido.infrastructure.outbox.ServicioLogi
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.micrometer.observation.ObservationRegistry;
 import ar.utn.donatrack.donaciones.donaciones.application.ActualizarDonacion;
+import ar.utn.donatrack.donaciones.donaciones.application.ConsultarEstadisticas;
 import ar.utn.donatrack.donaciones.donaciones.application.ConsultasDonaciones;
 import ar.utn.donatrack.donaciones.donaciones.application.DevolverADeposito;
 import ar.utn.donatrack.donaciones.donaciones.application.EliminarDonacion;
@@ -248,6 +249,11 @@ public class ConfiguracionCasosDeUso {
     @Bean
     ConsultasDonaciones consultasDonaciones(DonacionRepositorio d) {
         return new ConsultasDonaciones(d);
+    }
+
+    @Bean
+    ConsultarEstadisticas consultarEstadisticas(DonacionRepositorio d, Clock reloj) {
+        return new ConsultarEstadisticas(d, reloj);
     }
 
     @Bean
