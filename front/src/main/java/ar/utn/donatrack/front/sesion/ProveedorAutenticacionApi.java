@@ -40,15 +40,8 @@ class ProveedorAutenticacionApi implements AuthenticationProvider {
         } catch (ServicioNoDisponible e) {
             throw new AuthenticationServiceException(e.getMessage(), e);
         }
-        @SuppressWarnings("unchecked")
-        Map<String, Object> token = (Map<String, Object>) sesion.get("token");
-        UsuarioSesion u = new UsuarioSesion(str(sesion.get("usuarioId")), str(sesion.get("email")), str(sesion.get("nombre")),
-                str(sesion.get("rol")), str(sesion.get("perfil")), str(sesion.get("referencia")), str(token.get("accessToken")));
+        UsuarioSesion u = UsuarioSesion.desde(sesion);
         return new UsernamePasswordAuthenticationToken(u, null, List.of(new SimpleGrantedAuthority("ROLE_" + u.rol())));
-    }
-
-    private static String str(Object o) {
-        return o == null ? null : o.toString();
     }
 
     @Override

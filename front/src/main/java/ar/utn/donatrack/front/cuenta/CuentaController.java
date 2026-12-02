@@ -4,6 +4,9 @@ import ar.utn.donatrack.front.api.Apis;
 import ar.utn.donatrack.front.api.ErrorApi;
 import ar.utn.donatrack.front.api.ServicioNoDisponible;
 import ar.utn.donatrack.front.sesion.UsuarioSesion;
+import ar.utn.donatrack.front.sesion.social.FlujoLoginSocial;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 import ar.utn.donatrack.front.web.Avisos;
 import ar.utn.donatrack.front.web.Formularios;
 import jakarta.servlet.http.HttpSession;
@@ -29,9 +32,11 @@ import static ar.utn.donatrack.front.web.Formularios.texto;
 class CuentaController {
 
     private final Apis apis;
+    private final ObjectProvider<ClientRegistrationRepository> registrosSociales;
 
-    CuentaController(Apis apis) {
+    CuentaController(Apis apis, ObjectProvider<ClientRegistrationRepository> registrosSociales) {
         this.apis = apis;
+        this.registrosSociales = registrosSociales;
     }
 
     @GetMapping("/login")
@@ -44,7 +49,21 @@ class CuentaController {
             Object ex = session.getAttribute(WebAttributes.AUTHENTICATION_EXCEPTION);
             model.addAttribute("errorLogin", ex instanceof AuthenticationException ae ? ae.getMessage() : "No pudimos iniciar sesión");
         }
+        if (session.getAttribute(FlujoLoginSocial.ERROR) instanceof String motivo) {
+            model.addAttribute("errorSocial", motivo);
+            session.removeAttribute(FlujoLoginSocial.ERROR);
+        }
+        model.addAttribute("proveedoresSociales", proveedoresSociales());
         return "cuenta/login";
+    }
+
+    /** Botones de login social: sólo los proveedores configurados (hoy, Google si hay credenciales). */
+    private List<Map<String, String>> proveedoresSociales() {
+        ClientRegistrationRepository registros = registrosSociales.getIfAvailable();
+        if (registros == null || registros.findByRegistrationId("google") == null) {
+            return List.of();
+        }
+        return List.of(Map.of("id", "google", "nombre", "Google", "icono", "G"));
     }
 
     @GetMapping("/registro")

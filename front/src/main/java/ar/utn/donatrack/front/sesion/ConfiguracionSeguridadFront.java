@@ -1,6 +1,10 @@
 package ar.utn.donatrack.front.sesion;
 
 import ar.utn.donatrack.front.api.Apis;
+import ar.utn.donatrack.front.sesion.social.CanjeSesionSocial;
+import ar.utn.donatrack.front.sesion.social.FlujoLoginSocial;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,7 +25,17 @@ public class ConfiguracionSeguridadFront {
     private static final Logger log = LoggerFactory.getLogger(ConfiguracionSeguridadFront.class);
 
     @Bean
-    SecurityFilterChain seguridadFront(HttpSecurity http, AuthenticationSuccessHandler exito) throws Exception {
+    SecurityFilterChain seguridadFront(HttpSecurity http, AuthenticationSuccessHandler exito,
+                                       ObjectProvider<ClientRegistrationRepository> registrosSociales,
+                                       ObjectProvider<CanjeSesionSocial> canje) throws Exception {
+        // Login social (bonus): sólo si hay credenciales de Google (ver ConfiguracionLoginSocial).
+        if (registrosSociales.getIfAvailable() != null) {
+            http.oauth2Login(o -> o
+                    .loginPage("/login")
+                    .userInfoEndpoint(u -> u.oidcUserService(FlujoLoginSocial.usuarios(canje.getObject())))
+                    .successHandler(FlujoLoginSocial.exito(exito))
+                    .failureHandler(FlujoLoginSocial.fallo()));
+        }
         return http
                 .authorizeHttpRequests(a -> a
                         .requestMatchers("/", "/galeria", "/mapa", "/legal", "/accesibilidad", "/login", "/registro/**",

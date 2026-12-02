@@ -49,7 +49,9 @@ public class ClienteApi {
                 .requestFactory(f)
                 .requestInterceptor((req, body, ex) -> {
                     Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-                    if (auth != null && auth.getPrincipal() instanceof UsuarioSesion u) {
+                    // Un token explícito (postConToken) tiene prioridad sobre el de la sesión.
+                    if (!req.getHeaders().containsKey(org.springframework.http.HttpHeaders.AUTHORIZATION)
+                            && auth != null && auth.getPrincipal() instanceof UsuarioSesion u) {
                         req.getHeaders().setBearerAuth(u.token());
                     }
                     return ex.execute(req, body);
@@ -86,6 +88,12 @@ public class ClienteApi {
     public Map<String, Object> post(String uri, Object cuerpo, Object... vars) {
         return invocar(() -> cliente.post().uri(uri, vars).contentType(MediaType.APPLICATION_JSON)
                 .body(cuerpo == null ? Map.of() : cuerpo).retrieve().body(MAPA));
+    }
+
+    /** POST con un token propio (p. ej. el de servicio del front) en lugar del de la persona logueada. */
+    public Map<String, Object> postConToken(String uri, Object cuerpo, String token) {
+        return invocar(() -> cliente.post().uri(uri).contentType(MediaType.APPLICATION_JSON)
+                .headers(h -> h.setBearerAuth(token)).body(cuerpo).retrieve().body(MAPA));
     }
 
     public List<Map<String, Object>> postLista(String uri, Object cuerpo, Object... vars) {

@@ -27,3 +27,6 @@ donatrack:
     notificaciones: ${NOTIFICACIONES_URL:http://localhost:8084}
     autenticacion: ${AUTH_URL:http://localhost:8085}
 
+  # Credenciales del front como servicio: sólo para el canje del login social (POST /api/auth/social).
+  front:
+    secreto-servicio: ${SECRETO_FRONT:secreto-front-local}

@@ -10,6 +10,19 @@ import java.io.Serializable;
 public record UsuarioSesion(String id, String email, String nombre, String rol, String perfil, String referencia,
                             String token) implements Serializable {
 
+    /** Desde la respuesta de Autenticación (login con clave o login social): misma sesión en los dos casos. */
+    public static UsuarioSesion desde(java.util.Map<String, Object> sesion) {
+        @SuppressWarnings("unchecked")
+        java.util.Map<String, Object> token = (java.util.Map<String, Object>) sesion.get("token");
+        return new UsuarioSesion(str(sesion.get("usuarioId")), str(sesion.get("email")), str(sesion.get("nombre")),
+                str(sesion.get("rol")), str(sesion.get("perfil")), str(sesion.get("referencia")),
+                token == null ? null : str(token.get("accessToken")));
+    }
+
+    private static String str(Object o) {
+        return o == null ? null : o.toString();
+    }
+
     @Serial
     private static final long serialVersionUID = 1L;
 
