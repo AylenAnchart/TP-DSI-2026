@@ -47,10 +47,26 @@ ver [`docs/observabilidad.md`](docs/observabilidad.md).
 | Rol | Email | Para probar |
 |---|---|---|
 | Administración | `admin@donatrack.org` | Registrar donaciones, asignar, planificar rutas, monitoreo, ranking, importar CSV |
-| Donante (persona humana) | `ana@donatrack.org` | Mis donaciones, seguimiento, **incentivos** |
-| Donante (persona jurídica) | `contacto@arcosplateados.com` | Donaciones de la oficina en mudanza |
-| Entidad beneficiaria | `escuela10@donatrack.org` · `comedor@donatrack.org` · `hogar@donatrack.org` | Necesidades, confirmar recepción con fotos |
+| Donante (persona humana) | `ana@donatrack.org` (y `martin`, `lucia`, `diego`, `valentina`, `javier`, `camila` @donatrack.org) | Mis donaciones con gráficos, seguimiento, **constancia de donación**, **incentivos** |
+| Donante (persona jurídica) | `contacto@arcosplateados.com` · `manosunidas@donatrack.org` · `laestrella@donatrack.org` | Donaciones de la oficina en mudanza, ONG y supermercado |
+| Entidad beneficiaria | `escuela10` · `comedor` · `hogar` · `merendero` · `biblioteca` · `ancianos` · `islamaciel` · `barriomitre` (todas @donatrack.org) | Necesidades, confirmar recepción con fotos |
 | Chofer (camión `AE123BC`) | `chofer@donatrack.org` | Iniciar ruta y reportar ubicación (GPS real o simulado) |
+
+Los datos de demostración (10 donantes, 8 entidades y 54 donaciones a lo largo de 7 meses: entregadas, en depósito,
+asignadas, en traslado y 3 vencidas) son los mismos en todos los servicios (`DatosDemo`). Se cargan sólo si la base
+está vacía: para regenerarlos, detené todo y borrá `./data/`.
+
+### Novedades de la entrega final
+
+- **Portada renovada** con ilustraciones propias (SVG), impacto acumulado, pasos, podio y objetivos.
+- **Paneles con gráficos** (admin, donante y entidad): donaciones por mes, por estado y por categoría
+  (`GET /api/donaciones/estadisticas`, acotado a lo que cada rol puede ver).
+- **Exportar CSV** desde *Admin → Donaciones*, respetando los filtros (separador `;` y BOM para Excel,
+  protegido contra inyección de fórmulas).
+- **Constancia de donación** imprimible desde el detalle de cada donación del donante.
+- **Ingresar con Google** (bonus SSO): queda apagado salvo que se definan `GOOGLE_CLIENT_ID` y
+  `GOOGLE_CLIENT_SECRET` (credenciales OAuth del equipo en Google Cloud Console, con redirect URI
+  `http://localhost:8080/login/oauth2/code/google`). Sólo ingresan cuentas que ya existen en DonaTrack.
 
 ### Recorrido sugerido de punta a punta (≈ 5 minutos)
 
@@ -108,7 +124,7 @@ Cada servicio sigue **Arquitectura Hexagonal** con estructura que "grita" el neg
 ## Tests
 
 ```bash
-./mvnw test        # 338 tests: dominio, casos de uso con fakes, e integración HTTP + JPA + seguridad (detalle: docs/justificaciones.md §4)
+./mvnw test        # 382 tests: dominio, casos de uso con fakes, e integración HTTP + JPA + seguridad (detalle: docs/justificaciones.md §4)
 ```
 
 ## Configuración para integraciones reales

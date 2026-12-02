@@ -68,7 +68,7 @@ parcial · ❌ no implementado (decisión explícita, ver
 | 1 | Cliente liviano desacoplado con motor de plantillas | módulo `front` (BFF + Thymeleaf) que sólo consume APIs REST vía `ClienteApi` | `DonacionesEntidadPaginadasTest`, `MetricasPublicasTest`, `FormularioRegistroTest` (validación y cuerpo enviado a Donaciones) | ✅ |
 | 2 | Servicio de Autenticación que emite los tokens front → servicios | servicio `autenticacion` (JWT), `ProveedorAutenticacionApi` | `UsuarioTest`, `CasosDeUsoUsuariosTest`, `PoliticaClavesTest`, `PoliticaAltaCuentasTest` (sin escalada a ADMIN), `DonacionesApiIntegracionTest.sinTokenNoSePuedeRegistrarDonaciones` | ✅ |
 | — | Autorización por rol y CSRF en el front | `ConfiguracionSeguridadFront` | `AutorizacionPorRolTest` (60 casos: cada rol contra cada sección, anónimo al login, CSRF obligatorio, incentivos sólo para humanas, GPS sólo del chofer) | ✅ |
-| B | Bonus: SSO con social login | — | no implementado | ❌ |
+| B | Bonus: SSO con social login | "Ingresar con Google" (OpenID Connect) en el front: Spring valida el id_token; el front, autenticado como servicio, canjea el email verificado en `POST /api/auth/social` (`IniciarSesionSocial`: sólo el sujeto `servicio:front`, sin alta automática, respeta bajas). Se activa con `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` | `CasosDeUsoUsuariosTest` (4 casos de login social), `CanjeSesionSocialTest`, `LoginSocialConfiguradoTest`, `LoginSocialSinConfigurarTest` | ✅ (requiere credenciales propias de Google) |
 
 ## Entrega 6: Despliegue, observabilidad y seguridad
 
