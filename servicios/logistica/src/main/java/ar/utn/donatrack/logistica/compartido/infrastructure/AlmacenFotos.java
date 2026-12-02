@@ -75,21 +75,14 @@ public class AlmacenFotos {
         String svg = """
                 <svg xmlns="http://www.w3.org/2000/svg" width="640" height="420" viewBox="0 0 640 420">
                   <title>Entrega de %2$s</title>
-                  <defs>
-                    <linearGradient id="fondo" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0" stop-color="%1$s"/><stop offset="1" stop-color="#0f172a" stop-opacity=".85"/>
-                    </linearGradient>
-                  </defs>
-                  <rect width="640" height="420" fill="url(#fondo)"/>
-                  <circle cx="520" cy="80" r="140" fill="#ffffff" opacity=".08"/>
-                  <circle cx="90" cy="360" r="120" fill="#ffffff" opacity=".06"/>
+                  <rect width="640" height="420" fill="%1$s"/>
                   <rect x="0" y="300" width="640" height="120" fill="#000000" opacity=".12"/>
                   <path d="M40 300h560" stroke="#ffffff" stroke-opacity=".35" stroke-width="3" stroke-dasharray="14 12"/>
                   <g transform="translate(70 180)">
                     <rect x="0" y="40" width="80" height="80" rx="6" fill="#fdba74" stroke="#9a3412" stroke-width="3"/>
                     <rect x="70" y="64" width="64" height="56" rx="6" fill="#fed7aa" stroke="#9a3412" stroke-width="3"/>
                     <rect x="20" y="0" width="66" height="44" rx="6" fill="#ffedd5" stroke="#9a3412" stroke-width="3"/>
-                    <path d="M53 34s-12-7-12-15a6.5 6.5 0 0 1 12-3 6.5 6.5 0 0 1 12 3c0 8-12 15-12 15z" fill="#e11d48"/>
+                    <path d="M53 34s-12-7-12-15a6.5 6.5 0 0 1 12-3 6.5 6.5 0 0 1 12 3c0 8-12 15-12 15z" fill="#c2410c"/>
                   </g>
                   <g transform="translate(250 210)">
                     <rect x="0" y="0" width="130" height="70" rx="8" fill="#ffffff"/>
@@ -104,7 +97,7 @@ public class AlmacenFotos {
                     <rect x="12" y="66" width="20" height="18" rx="2" fill="#e2e8f0"/>
                     <rect x="68" y="66" width="20" height="18" rx="2" fill="#e2e8f0"/>
                   </g>
-                  <rect x="40" y="340" width="560" height="56" rx="28" fill="#ffffff" opacity=".95"/>
+                  <rect x="40" y="340" width="560" height="56" rx="4" fill="#ffffff"/>
                   <text x="320" y="377" font-family="system-ui, sans-serif" font-weight="700" font-size="24" text-anchor="middle" fill="#0f172a">%2$s</text>
                 </svg>""".formatted(tinte, rotulo);
         try {
