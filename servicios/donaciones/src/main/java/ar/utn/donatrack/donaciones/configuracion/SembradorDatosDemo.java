@@ -14,6 +14,7 @@ import ar.utn.donatrack.donaciones.catalogo.domain.Subcategoria;
 import ar.utn.donatrack.donaciones.compartido.domain.Coordenadas;
 import ar.utn.donatrack.donaciones.compartido.domain.Direccion;
 import ar.utn.donatrack.contratos.demo.DatosDemo.DonacionDemo;
+import ar.utn.donatrack.contratos.demo.DatosDemo.DonanteDemo;
 import ar.utn.donatrack.donaciones.donaciones.domain.Bien;
 import ar.utn.donatrack.donaciones.donaciones.domain.CambioEstado;
 import ar.utn.donatrack.donaciones.donaciones.domain.Donacion;
@@ -21,6 +22,7 @@ import ar.utn.donatrack.donaciones.donaciones.domain.DonacionRepositorio;
 import ar.utn.donatrack.donaciones.donaciones.domain.EstadoDonacion;
 import ar.utn.donatrack.donaciones.donaciones.domain.EstadoUso;
 import ar.utn.donatrack.donaciones.donantes.domain.Documento;
+import ar.utn.donatrack.donaciones.donantes.domain.Donante;
 import ar.utn.donatrack.donaciones.donantes.domain.DonanteRepositorio;
 import ar.utn.donatrack.donaciones.donantes.domain.Genero;
 import ar.utn.donatrack.donaciones.donantes.domain.MediosContacto;
@@ -99,45 +101,63 @@ class SembradorDatosDemo implements ApplicationRunner {
         ).forEach(catalogo::guardar);
         Catalogo c = catalogo.catalogo();
 
-        Direccion utn = new Direccion("Medrano", "951", "CABA", "Buenos Aires", "C1179AAQ", new Coordenadas(-34.5986, -58.4202));
-        PersonaHumana ana = PersonaHumana.registrar(DONANTE_ANA, "Ana", "Pérez", 34, new Documento(TipoDocumento.DNI, "30123456"),
-                Genero.FEMENINO, utn, new MediosContacto(DONANTE_ANA_EMAIL, "+54 11 5555-5555", "+54 9 11 5555-5555",
-                        MedioNotificacion.EMAIL), ahora.minus(Duration.ofDays(120)));
-        ana.aceptarDifusionLogros(true); // la donante de la demo se registró aceptando la difusión (la usa n8n)
-        donantes.guardar(ana);
-        donantes.guardar(PersonaJuridica.registrar(DONANTE_ARCOS, "Arcos Plateados S.A.", TipoPersonaJuridica.EMPRESA,
-                "Gastronomía", new Documento(TipoDocumento.CUIT, "30-71234567-8"),
-                new Direccion("Av. Corrientes", "3200", "CABA", "Buenos Aires", "C1193AAF", new Coordenadas(-34.6045, -58.4108)),
-                new MediosContacto(DONANTE_ARCOS_EMAIL, "+54 11 4444-4444", null, MedioNotificacion.EMAIL),
-                List.of(new Representante("Laura Gómez", "laura.gomez@arcosplateados.com")), ahora.minus(Duration.ofDays(60))));
+        DONANTES.forEach(d -> donantes.guardar(donante(d, ahora)));
+        ENTIDADES.forEach(e -> entidades.guardar(EntidadBeneficiaria.registrar(e.id(), e.razonSocial(),
+                direccion(e.calle(), e.numero(), e.localidad(), e.codigoPostal(), e.latitud(), e.longitud()),
+                e.telefono(), List.of(e.email()), ahora)));
 
-        EntidadBeneficiaria escuela = EntidadBeneficiaria.registrar(ENTIDAD_ESCUELA, "Escuela Rural N°10",
-                new Direccion("Ruta 6", "km 32", "Cañuelas", "Buenos Aires", "1814", new Coordenadas(-35.0516, -58.7609)),
-                "+54 2226 43-1010", List.of(ENTIDAD_ESCUELA_EMAIL), ahora);
-        EntidadBeneficiaria comedor = EntidadBeneficiaria.registrar(ENTIDAD_COMEDOR, "Comedor Escobar Sonrisas",
-                new Direccion("Tapia de Cruz", "650", "Belén de Escobar", "Buenos Aires", "1625", new Coordenadas(-34.3489, -58.7956)),
-                "+54 348 442-2020", List.of(ENTIDAD_COMEDOR_EMAIL), ahora);
-        EntidadBeneficiaria hogar = EntidadBeneficiaria.registrar(ENTIDAD_HOGAR, "Hogar de Niños Medrano",
-                new Direccion("Av. Díaz Vélez", "4100", "CABA", "Buenos Aires", "C1200", new Coordenadas(-34.6078, -58.4290)),
-                "+54 11 4981-3030", List.of(ENTIDAD_HOGAR_EMAIL), ahora);
-        List.of(escuela, comedor, hogar).forEach(entidades::guardar);
-
-        necesidades.guardar(NecesidadExtraordinaria.nueva(UUID.randomUUID(), escuela.id(), sub("Sillas").id(), "Sillas",
-                "Sillas para aula inundada", 30, "unidades", ahora));
-        necesidades.guardar(NecesidadExtraordinaria.nueva(UUID.randomUUID(), escuela.id(), sub("Bancos escolares").id(),
-                "Bancos escolares", "Bancos para reponer pérdida por inundación", 30, "unidades", ahora));
-        necesidades.guardar(NecesidadRecurrente.nueva(UUID.randomUUID(), comedor.id(), sub("Fideos secos").id(), "Fideos secos",
-                "Paquetes de fideos secos", 100, "paquetes", Periodicidad.SEMANAL, ahora));
-        necesidades.guardar(NecesidadRecurrente.nueva(UUID.randomUUID(), hogar.id(), sub("Fideos secos").id(), "Fideos secos",
-                "Fideos para el almuerzo", 40, "paquetes", Periodicidad.SEMANAL, ahora));
-        necesidades.guardar(NecesidadExtraordinaria.nueva(UUID.randomUUID(), hogar.id(), sub("Frazadas").id(), "Frazadas",
-                "Frazadas para el invierno", 25, "unidades", ahora));
-        necesidades.guardar(NecesidadExtraordinaria.nueva(UUID.randomUUID(), comedor.id(), sub("Sillas").id(), "Sillas",
-                "Sillas para el salón comedor", 12, "unidades", ahora));
+        extraordinaria(ENTIDAD_ESCUELA, "Sillas", "Sillas para aula inundada", 30, "unidades", ahora);
+        extraordinaria(ENTIDAD_ESCUELA, "Bancos escolares", "Bancos para reponer pérdida por inundación", 30, "unidades", ahora);
+        recurrente(ENTIDAD_COMEDOR, "Fideos secos", "Paquetes de fideos secos", 100, "paquetes", Periodicidad.SEMANAL, ahora);
+        recurrente(ENTIDAD_HOGAR, "Fideos secos", "Fideos para el almuerzo", 40, "paquetes", Periodicidad.SEMANAL, ahora);
+        extraordinaria(ENTIDAD_HOGAR, "Frazadas", "Frazadas para el invierno", 25, "unidades", ahora);
+        extraordinaria(ENTIDAD_COMEDOR, "Sillas", "Sillas para el salón comedor", 12, "unidades", ahora);
+        recurrente(ENTIDAD_MERENDERO, "Leche en polvo", "Leche para la merienda", 30, "unidades", Periodicidad.SEMANAL, ahora);
+        extraordinaria(ENTIDAD_MERENDERO, "Frazadas", "Frazadas para las familias del barrio", 15, "unidades", ahora);
+        extraordinaria(ENTIDAD_BIBLIOTECA, "Mochilas", "Mochilas para el programa de apoyo escolar", 25, "unidades", ahora);
+        extraordinaria(ENTIDAD_BIBLIOTECA, "Lápices y lapiceras", "Útiles para el taller de lectura", 40, "cajas", ahora);
+        recurrente(ENTIDAD_ANCIANOS, "Pañales", "Pañales para adultos", 30, "paquetes", Periodicidad.MENSUAL, ahora);
+        extraordinaria(ENTIDAD_ANCIANOS, "Colchones", "Colchones antiescaras", 6, "unidades", ahora);
+        extraordinaria(ENTIDAD_ISLA_MACIEL, "Camperas de abrigo", "Abrigo para el invierno", 20, "unidades", ahora);
+        recurrente(ENTIDAD_ISLA_MACIEL, "Fideos secos", "Fideos para la olla popular", 50, "paquetes", Periodicidad.SEMANAL, ahora);
+        extraordinaria(ENTIDAD_BARRIO_MITRE, "Sillas", "Sillas para el salón de usos múltiples", 15, "unidades", ahora);
+        recurrente(ENTIDAD_BARRIO_MITRE, "Jabón", "Jabón para el merendero", 40, "unidades", Periodicidad.MENSUAL, ahora);
 
         // Historia compartida con Incentivos y Logística (mismos ids): ver DatosDemo.HISTORIA.
-        HISTORIA.forEach(d -> donaciones.guardar(d.entregada() ? entregada(d, c) : enDeposito(d, c)));
-        log.info("Datos demo sembrados: catálogo, 2 donantes, 3 entidades, necesidades y {} donaciones", HISTORIA.size());
+        HISTORIA.forEach(d -> donaciones.guardar(d.entregada() ? entregada(d, c) : d.vencida() ? vencida(d, c) : enDeposito(d, c)));
+        log.info("Datos demo sembrados: catálogo, {} donantes, {} entidades, necesidades y {} donaciones",
+                DONANTES.size(), ENTIDADES.size(), HISTORIA.size());
+    }
+
+    private static Direccion direccion(String calle, String numero, String localidad, String cp, double lat, double lon) {
+        return new Direccion(calle, numero, localidad, "Buenos Aires", cp, new Coordenadas(lat, lon));
+    }
+
+    private static Donante donante(DonanteDemo d, Instant ahora) {
+        Direccion direccion = direccion(d.calle(), d.numero(), d.localidad(), d.codigoPostal(), d.latitud(), d.longitud());
+        Instant alta = ahora.minus(Duration.ofDays(d.diasDeAntiguedad()));
+        if (d.humana()) {
+            PersonaHumana p = PersonaHumana.registrar(d.id(), d.nombre(), d.apellido(), d.edad(),
+                    new Documento(TipoDocumento.DNI, d.documento()), Genero.valueOf(d.genero()), direccion,
+                    new MediosContacto(d.email(), d.telefono(), d.telefono(), MedioNotificacion.EMAIL), alta);
+            p.aceptarDifusionLogros(d.difusion()); // Ana y otros consintieron la difusión (la usa n8n)
+            return p;
+        }
+        return PersonaJuridica.registrar(d.id(), d.nombre(), TipoPersonaJuridica.valueOf(d.tipoJuridica()), d.rubro(),
+                new Documento(TipoDocumento.CUIT, d.documento()), direccion,
+                new MediosContacto(d.email(), d.telefono(), null, MedioNotificacion.EMAIL),
+                List.of(new Representante(d.representante(), d.email())), alta);
+    }
+
+    private void extraordinaria(UUID entidad, String sub, String descripcion, int cantidad, String unidad, Instant ahora) {
+        necesidades.guardar(NecesidadExtraordinaria.nueva(UUID.randomUUID(), entidad, sub(sub).id(), sub, descripcion,
+                cantidad, unidad, ahora));
+    }
+
+    private void recurrente(UUID entidad, String sub, String descripcion, int cantidad, String unidad,
+                            Periodicidad periodicidad, Instant ahora) {
+        necesidades.guardar(NecesidadRecurrente.nueva(UUID.randomUUID(), entidad, sub(sub).id(), sub, descripcion,
+                cantidad, unidad, periodicidad, ahora));
     }
 
     private EstadoUso estadoUso(DonacionDemo d, Catalogo c) {
@@ -147,7 +167,21 @@ class SembradorDatosDemo implements ApplicationRunner {
     }
 
     private LocalDate vencimiento(DonacionDemo d) {
-        return d.venceEnMeses() == null ? null : LocalDate.now(reloj).plusMonths(d.venceEnMeses());
+        return d.vencimiento(reloj);
+    }
+
+    /** Perecedero que venció en el depósito sin llegar a asignarse. */
+    private Donacion vencida(DonacionDemo d, Catalogo c) {
+        Instant registrada = d.registradaEn(reloj);
+        Instant vencio = d.vencimiento(reloj).plusDays(1).atStartOfDay(reloj.getZone()).toInstant();
+        List<CambioEstado> historial = List.of(
+                new CambioEstado(null, EstadoDonacion.EN_DEPOSITO, registrada, ADMIN_EMAIL, "Ingreso al depósito"),
+                new CambioEstado(EstadoDonacion.EN_DEPOSITO, EstadoDonacion.VENCIDA, vencio, ADMIN_EMAIL,
+                        "Venció antes de poder asignarse"));
+        return new Donacion(d.id(), d.cargaId(), d.donanteId(), "Donación de " + d.categoria().toLowerCase(),
+                sub(d.subcategoria()).id(), d.subcategoria(), d.categoria(), d.unidad(), vencimiento(d), estadoUso(d, c),
+                List.of(new Bien(d.bien(), d.cantidad(), null)), d.cantidad() * 0.5, d.cantidad() * 0.01,
+                EstadoDonacion.VENCIDA, null, null, null, null, registrada, historial);
     }
 
     private Donacion enDeposito(DonacionDemo d, Catalogo c) {
@@ -169,6 +203,6 @@ class SembradorDatosDemo implements ApplicationRunner {
         return new Donacion(d.id(), d.cargaId(), d.donanteId(), "Donación de " + d.categoria().toLowerCase(),
                 sub(d.subcategoria()).id(), d.subcategoria(), d.categoria(), d.unidad(), vencimiento(d), estadoUso(d, c),
                 List.of(new Bien(d.bien(), d.cantidad(), null)), d.cantidad() * 0.5, d.cantidad() * 0.01,
-                EstadoDonacion.ENTREGADA, null, d.entregadaA(), CAMION_1_PATENTE, entregada, registrada, historial);
+                EstadoDonacion.ENTREGADA, null, d.entregadaA(), d.patente(), entregada, registrada, historial);
     }
 }

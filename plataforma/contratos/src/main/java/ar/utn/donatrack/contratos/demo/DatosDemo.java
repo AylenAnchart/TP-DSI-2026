@@ -3,6 +3,7 @@ package ar.utn.donatrack.contratos.demo;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.List;
 import java.util.UUID;
@@ -38,6 +39,102 @@ public final class DatosDemo {
     public static final UUID ENTIDAD_HOGAR = UUID.fromString("00000000-0000-0000-0000-0000000e0003");
     public static final String ENTIDAD_HOGAR_EMAIL = "hogar@donatrack.org";
 
+    // ---- Volumen medio para la entrega final: más donantes y entidades con historia propia.
+    public static final UUID DONANTE_MARTIN = id("d0003");
+    public static final UUID DONANTE_LUCIA = id("d0004");
+    public static final UUID DONANTE_DIEGO = id("d0005");
+    public static final UUID DONANTE_VALENTINA = id("d0006");
+    public static final UUID DONANTE_JAVIER = id("d0007");
+    public static final UUID DONANTE_CAMILA = id("d0008");
+    public static final UUID DONANTE_MANOS_UNIDAS = id("d0009");
+    public static final UUID DONANTE_LA_ESTRELLA = id("d0010");
+
+    public static final UUID ENTIDAD_MERENDERO = id("e0004");
+    public static final UUID ENTIDAD_BIBLIOTECA = id("e0005");
+    public static final UUID ENTIDAD_ANCIANOS = id("e0006");
+    public static final UUID ENTIDAD_ISLA_MACIEL = id("e0007");
+    public static final UUID ENTIDAD_BARRIO_MITRE = id("e0008");
+
+    /**
+     * Un donante demo. Los enums del dominio viajan como texto ({@code genero}, {@code tipoJuridica}) porque
+     * contratos no depende de ningún servicio. Para una persona jurídica, {@code nombre} es la razón social.
+     */
+    public record DonanteDemo(UUID id, String email, boolean humana, String nombre, String apellido, String documento,
+                              int edad, String genero, String tipoJuridica, String rubro, String representante,
+                              String telefono, String calle, String numero, String localidad, String codigoPostal,
+                              double latitud, double longitud, int diasDeAntiguedad, boolean difusion) {
+
+        public String nombreCompleto() {
+            return humana ? nombre + " " + apellido : nombre;
+        }
+    }
+
+    private static DonanteDemo humano(UUID id, String email, String nombre, String apellido, String dni, int edad,
+                                      String genero, String telefono, String calle, String numero, String localidad,
+                                      String cp, double lat, double lon, int antiguedad, boolean difusion) {
+        return new DonanteDemo(id, email, true, nombre, apellido, dni, edad, genero, null, null, null, telefono,
+                calle, numero, localidad, cp, lat, lon, antiguedad, difusion);
+    }
+
+    private static DonanteDemo juridico(UUID id, String email, String razonSocial, String tipo, String rubro, String cuit,
+                                        String representante, String telefono, String calle, String numero,
+                                        String localidad, String cp, double lat, double lon, int antiguedad) {
+        return new DonanteDemo(id, email, false, razonSocial, null, cuit, 0, null, tipo, rubro, representante, telefono,
+                calle, numero, localidad, cp, lat, lon, antiguedad, false);
+    }
+
+    /** Todos los donantes demo; cada servicio siembra su parte (cuenta, perfil, registro). */
+    public static final List<DonanteDemo> DONANTES = List.of(
+            humano(DONANTE_ANA, DONANTE_ANA_EMAIL, "Ana", "Pérez", "30123456", 34, "FEMENINO", "+54 11 5555-5555",
+                    "Medrano", "951", "CABA", "C1179AAQ", -34.5986, -58.4202, 120, true),
+            juridico(DONANTE_ARCOS, DONANTE_ARCOS_EMAIL, "Arcos Plateados S.A.", "EMPRESA", "Gastronomía", "30-71234567-8",
+                    "Laura Gómez", "+54 11 4444-4444", "Av. Corrientes", "3200", "CABA", "C1193AAF", -34.6045, -58.4108, 60),
+            humano(DONANTE_MARTIN, "martin@donatrack.org", "Martín", "Gómez", "28456123", 41, "MASCULINO",
+                    "+54 11 4123-9876", "Av. Cabildo", "2150", "CABA", "C1428AAP", -34.5627, -58.4565, 200, true),
+            humano(DONANTE_LUCIA, "lucia@donatrack.org", "Lucía", "Fernández", "32789456", 29, "FEMENINO",
+                    "+54 11 4789-1122", "Av. Rivadavia", "5400", "CABA", "C1424CEU", -34.6235, -58.4395, 190, true),
+            humano(DONANTE_DIEGO, "diego@donatrack.org", "Diego", "Romero", "27654321", 47, "MASCULINO",
+                    "+54 11 4567-3344", "Av. San Martín", "3100", "CABA", "C1416CRA", -34.6040, -58.4840, 170, false),
+            humano(DONANTE_VALENTINA, "valentina@donatrack.org", "Valentina", "Sosa", "38123987", 24, "FEMENINO",
+                    "+54 11 4321-5566", "Av. Pueyrredón", "1500", "CABA", "C1118AAT", -34.5945, -58.4011, 160, true),
+            humano(DONANTE_JAVIER, "javier@donatrack.org", "Javier", "Torres", "25987654", 52, "MASCULINO",
+                    "+54 11 4654-7788", "Av. Mitre", "750", "Avellaneda", "B1870", -34.6627, -58.3650, 150, false),
+            humano(DONANTE_CAMILA, "camila@donatrack.org", "Camila", "Benítez", "40111222", 21, "NO_BINARIO",
+                    "+54 11 4890-9900", "Av. Maipú", "1800", "Vicente López", "B1638", -34.5250, -58.4800, 140, true),
+            juridico(DONANTE_MANOS_UNIDAS, "manosunidas@donatrack.org", "Fundación Manos Unidas", "ONG", "Asistencia social",
+                    "30-70999888-1", "Pablo Ruiz", "+54 11 4300-1200", "Defensa", "1200", "CABA", "C1143AAH",
+                    -34.6240, -58.3710, 210),
+            juridico(DONANTE_LA_ESTRELLA, "laestrella@donatrack.org", "Supermercados La Estrella S.R.L.", "EMPRESA",
+                    "Comercio minorista", "30-71555444-2", "Sofía Medina", "+54 11 4700-3400", "Av. Triunvirato",
+                    "4300", "CABA", "C1431FBF", -34.5770, -58.4830, 180));
+
+    /** Una entidad beneficiaria demo (mismos ids en Donaciones, Logística y Autenticación). */
+    public record EntidadDemo(UUID id, String email, String razonSocial, String telefono, String calle, String numero,
+                              String localidad, String codigoPostal, double latitud, double longitud) {
+
+        public String direccion() {
+            return calle + " " + numero + ", " + localidad;
+        }
+    }
+
+    public static final List<EntidadDemo> ENTIDADES = List.of(
+            new EntidadDemo(ENTIDAD_ESCUELA, ENTIDAD_ESCUELA_EMAIL, "Escuela Rural N°10", "+54 2226 43-1010",
+                    "Ruta 6", "km 32", "Cañuelas", "1814", -35.0516, -58.7609),
+            new EntidadDemo(ENTIDAD_COMEDOR, ENTIDAD_COMEDOR_EMAIL, "Comedor Escobar Sonrisas", "+54 348 442-2020",
+                    "Tapia de Cruz", "650", "Belén de Escobar", "1625", -34.3489, -58.7956),
+            new EntidadDemo(ENTIDAD_HOGAR, ENTIDAD_HOGAR_EMAIL, "Hogar de Niños Medrano", "+54 11 4981-3030",
+                    "Av. Díaz Vélez", "4100", "CABA", "C1200", -34.6078, -58.4290),
+            new EntidadDemo(ENTIDAD_MERENDERO, "merendero@donatrack.org", "Merendero Los Pibitos", "+54 11 4641-2200",
+                    "Av. Rivadavia", "11500", "CABA", "C1408AAN", -34.6390, -58.5230),
+            new EntidadDemo(ENTIDAD_BIBLIOTECA, "biblioteca@donatrack.org", "Biblioteca Popular Villa Lugano",
+                    "+54 11 4601-7788", "Av. Larrazábal", "4200", "CABA", "C1439", -34.6740, -58.4740),
+            new EntidadDemo(ENTIDAD_ANCIANOS, "ancianos@donatrack.org", "Hogar de Ancianos San José", "+54 221 421-5500",
+                    "Calle 7", "1050", "La Plata", "B1900", -34.9205, -57.9536),
+            new EntidadDemo(ENTIDAD_ISLA_MACIEL, "islamaciel@donatrack.org", "Centro Comunitario Isla Maciel",
+                    "+54 11 4201-3344", "Pedro de Mendoza", "4800", "Dock Sud", "B1871", -34.6420, -58.3590),
+            new EntidadDemo(ENTIDAD_BARRIO_MITRE, "barriomitre@donatrack.org", "Cooperativa Barrio Mitre",
+                    "+54 11 4542-6611", "Av. General Paz", "11200", "CABA", "C1430", -34.5520, -58.4920));
+
     /** Donaciones históricas ya entregadas (aparecen en la landing, galería y mapa público). */
     public static final UUID DONACION_HISTORICA_1 = UUID.fromString("00000000-0000-0000-0000-0000000f0001");
     public static final UUID DONACION_HISTORICA_2 = UUID.fromString("00000000-0000-0000-0000-0000000f0002");
@@ -69,6 +166,30 @@ public final class DatosDemo {
 
         public boolean entregada() {
             return entregadaA != null;
+        }
+
+        /** Las entregas se reparten entre los dos camiones; Donaciones y Logística usan la misma regla. */
+        public UUID camion() {
+            return Math.floorMod(id.hashCode(), 2) == 0 ? CAMION_1 : CAMION_2;
+        }
+
+        public String patente() {
+            return camion().equals(CAMION_1) ? CAMION_1_PATENTE : CAMION_2_PATENTE;
+        }
+
+        /** Un {@code venceEnMeses} negativo marca un perecedero que venció en el depósito, a N meses de ingresar. */
+        public boolean vencida() {
+            return venceEnMeses != null && venceEnMeses < 0;
+        }
+
+        public LocalDate vencimiento(Clock reloj) {
+            if (venceEnMeses == null) {
+                return null;
+            }
+            if (vencida()) {
+                return registradaEn(reloj).atZone(reloj.getZone()).toLocalDate().plusMonths(-venceEnMeses);
+            }
+            return LocalDate.now(reloj).plusMonths(venceEnMeses);
         }
 
         public String titulo() {
@@ -110,7 +231,68 @@ public final class DatosDemo {
             new DonacionDemo(id("f0013"), CARGA_ARCOS_MUDANZA, DONANTE_ARCOS, 0, 0, "Mobiliario", "Sillas",
                     "Silla de oficina", 6, "unidades", true, null, null),
             new DonacionDemo(id("f0014"), CARGA_ARCOS_MUDANZA, DONANTE_ARCOS, 0, 0, "Mobiliario", "Mesas",
-                    "Mesa rectangular", 1, "unidades", true, null, null));
+                    "Mesa rectangular", 1, "unidades", true, null, null),
+
+            // ---- Seis meses de actividad del resto de los donantes (una carga por donación).
+            // Hace 6 meses
+            d("f0101", DONANTE_MARTIN, 6, 0, "Vestimenta", "Camperas de abrigo", "Camperas de abrigo talle adulto", 12, "unidades", true, null, ENTIDAD_HOGAR),
+            d("f0102", DONANTE_MANOS_UNIDAS, 6, 0, "Alimentos", "Arroz", "Arroz largo fino 1 kg", 80, "paquetes", false, 8, ENTIDAD_COMEDOR),
+            d("f0103", DONANTE_LUCIA, 6, 0, "Útiles escolares", "Cuadernos", "Cuadernos tapa dura", 30, "unidades", false, null, ENTIDAD_BIBLIOTECA),
+            // Hace 5 meses
+            d("f0104", DONANTE_DIEGO, 5, 0, "Mobiliario", "Estanterías", "Estanterías metálicas", 4, "unidades", true, null, ENTIDAD_BIBLIOTECA),
+            d("f0105", DONANTE_LA_ESTRELLA, 5, 0, "Alimentos", "Leche en polvo", "Leche en polvo 800 g", 60, "unidades", false, 10, ENTIDAD_MERENDERO),
+            d("f0106", DONANTE_MARTIN, 5, 0, "Abrigo y descanso", "Frazadas", "Frazadas de polar", 15, "unidades", false, null, ENTIDAD_ANCIANOS),
+            d("f0107", DONANTE_VALENTINA, 5, 0, "Higiene", "Pañales", "Pañales talle G", 20, "paquetes", false, 12, ENTIDAD_HOGAR),
+            // Hace 4 meses
+            d("f0108", DONANTE_JAVIER, 4, 0, "Mobiliario", "Mesas", "Mesas plegables", 3, "unidades", true, null, ENTIDAD_ISLA_MACIEL),
+            d("f0109", DONANTE_CAMILA, 4, 0, "Vestimenta", "Calzado", "Zapatillas talles 30 a 36", 18, "pares", false, null, ENTIDAD_ESCUELA),
+            d("f0110", DONANTE_MANOS_UNIDAS, 4, 0, "Alimentos", "Legumbres secas", "Lentejas 500 g", 50, "paquetes", false, 9, ENTIDAD_MERENDERO),
+            d("f0111", DONANTE_LUCIA, 4, 0, "Higiene", "Jabón", "Jabón de tocador", 40, "unidades", false, 18, ENTIDAD_ANCIANOS),
+            d("f0112", DONANTE_LA_ESTRELLA, 4, 0, "Alimentos", "Aceite vegetal", "Aceite de girasol 1,5 L", 36, "botellas", false, 10, ENTIDAD_COMEDOR),
+            // Hace 3 meses
+            d("f0113", DONANTE_DIEGO, 3, 0, "Vestimenta", "Remeras", "Remeras de algodón", 25, "unidades", false, null, ENTIDAD_BARRIO_MITRE),
+            d("f0114", DONANTE_VALENTINA, 3, 0, "Útiles escolares", "Lápices y lapiceras", "Cajas de lápices de colores", 30, "cajas", false, null, ENTIDAD_ESCUELA),
+            d("f0115", DONANTE_MARTIN, 3, 0, "Alimentos", "Fideos secos", "Fideos guiseros", 40, "paquetes", false, 8, ENTIDAD_ISLA_MACIEL),
+            d("f0116", DONANTE_JAVIER, 3, 0, "Abrigo y descanso", "Colchones", "Colchones de una plaza", 4, "unidades", false, null, ENTIDAD_ANCIANOS),
+            d("f0117", DONANTE_CAMILA, 3, 0, "Alimentos", "Leche en polvo", "Leche en polvo 400 g", 24, "unidades", false, -1, null),
+            d("f0118", DONANTE_MANOS_UNIDAS, 3, 0, "Higiene", "Artículos de limpieza", "Lavandina 1 L", 30, "botellas", false, 12, ENTIDAD_BARRIO_MITRE),
+            d("f0133", DONANTE_LA_ESTRELLA, 3, 0, "Alimentos", "Leche en polvo", "Leche en polvo 800 g", 30, "unidades", false, -1, null),
+            // Hace 2 meses
+            d("f0119", DONANTE_LUCIA, 2, 0, "Vestimenta", "Pantalones", "Pantalones de jogging", 20, "unidades", false, null, ENTIDAD_MERENDERO),
+            d("f0120", DONANTE_DIEGO, 2, 0, "Alimentos", "Arroz", "Arroz 1 kg", 50, "paquetes", false, 9, ENTIDAD_BARRIO_MITRE),
+            d("f0121", DONANTE_LA_ESTRELLA, 2, 0, "Alimentos", "Puré de tomate", "Puré de tomate 520 g", 48, "unidades", false, 8, ENTIDAD_ISLA_MACIEL),
+            d("f0122", DONANTE_VALENTINA, 2, 0, "Mobiliario", "Sillas", "Sillas de plástico", 10, "unidades", true, null, ENTIDAD_COMEDOR),
+            d("f0123", DONANTE_JAVIER, 2, 0, "Útiles escolares", "Mochilas", "Mochilas escolares", 15, "unidades", false, null, ENTIDAD_BIBLIOTECA),
+            d("f0124", DONANTE_MARTIN, 2, 0, "Alimentos", "Legumbres secas", "Garbanzos 500 g", 20, "paquetes", false, -1, null),
+            d("f0125", DONANTE_CAMILA, 2, 0, "Vestimenta", "Ropa infantil", "Bodies y enteritos", 30, "unidades", false, null, ENTIDAD_HOGAR),
+            // El mes pasado (el que muestra el podio de la portada)
+            d("f0126", DONANTE_MARTIN, 1, 0, "Útiles escolares", "Cuadernos", "Cuadernos A4", 50, "unidades", false, null, ENTIDAD_ESCUELA),
+            d("f0127", DONANTE_LUCIA, 1, 0, "Abrigo y descanso", "Frazadas", "Frazadas de abrigo", 10, "unidades", false, null, ENTIDAD_MERENDERO),
+            d("f0128", DONANTE_DIEGO, 1, 0, "Alimentos", "Fideos secos", "Fideos spaghetti", 60, "paquetes", false, 10, ENTIDAD_COMEDOR),
+            d("f0129", DONANTE_VALENTINA, 1, 0, "Vestimenta", "Camperas de abrigo", "Camperas infantiles", 14, "unidades", true, null, ENTIDAD_ISLA_MACIEL),
+            d("f0130", DONANTE_CAMILA, 1, 0, "Higiene", "Pañales", "Pañales talle M", 25, "paquetes", false, 14, ENTIDAD_HOGAR),
+            d("f0131", DONANTE_MANOS_UNIDAS, 1, 0, "Alimentos", "Leche en polvo", "Leche en polvo 800 g", 40, "unidades", false, 9, ENTIDAD_ANCIANOS),
+            d("f0132", DONANTE_JAVIER, 1, 0, "Mobiliario", "Bancos escolares", "Bancos escolares", 8, "unidades", true, null, ENTIDAD_ESCUELA),
+            // Entregadas en los últimos días
+            d("f0134", DONANTE_VALENTINA, 0, 10, "Útiles escolares", "Mochilas", "Mochilas con útiles", 20, "unidades", false, null, ENTIDAD_BARRIO_MITRE),
+            d("f0135", DONANTE_LUCIA, 0, 6, "Alimentos", "Arroz", "Arroz 1 kg", 40, "paquetes", false, 10, ENTIDAD_MERENDERO),
+            d("f0136", DONANTE_MANOS_UNIDAS, 0, 12, "Abrigo y descanso", "Sábanas", "Juegos de sábanas", 20, "unidades", false, null, ENTIDAD_ANCIANOS),
+            // En el depósito, esperando asignación
+            d("f0137", DONANTE_MARTIN, 0, 2, "Alimentos", "Leche en polvo", "Leche en polvo 800 g", 30, "unidades", false, 8, null),
+            d("f0138", DONANTE_LUCIA, 0, 3, "Vestimenta", "Camperas de abrigo", "Camperas de abrigo", 8, "unidades", true, null, null),
+            d("f0139", DONANTE_DIEGO, 0, 1, "Mobiliario", "Sillas", "Sillas de madera", 12, "unidades", true, null, null),
+            d("f0140", DONANTE_VALENTINA, 0, 5, "Higiene", "Jabón", "Jabón de tocador", 50, "unidades", false, 18, null),
+            d("f0141", DONANTE_JAVIER, 0, 4, "Útiles escolares", "Lápices y lapiceras", "Lapiceras azules", 40, "cajas", false, null, null),
+            d("f0142", DONANTE_CAMILA, 0, 0, "Abrigo y descanso", "Frazadas", "Frazadas de lana", 6, "unidades", false, null, null),
+            d("f0143", DONANTE_LA_ESTRELLA, 0, 1, "Alimentos", "Fideos secos", "Fideos secos 500 g", 120, "paquetes", false, 9, null),
+            d("f0144", DONANTE_MANOS_UNIDAS, 0, 7, "Higiene", "Pañales", "Pañales para adultos", 30, "paquetes", false, 12, null));
+
+    private static DonacionDemo d(String sufijo, UUID donante, int mesesAtras, int diasAtras, String categoria,
+                                  String subcategoria, String bien, int cantidad, String unidad, boolean usado,
+                                  Integer venceEnMeses, UUID entregadaA) {
+        return new DonacionDemo(id(sufijo), UUID.nameUUIDFromBytes(("carga-" + sufijo).getBytes()), donante, mesesAtras,
+                diasAtras, categoria, subcategoria, bien, cantidad, unidad, usado, venceEnMeses, entregadaA);
+    }
 
     private DatosDemo() {
     }

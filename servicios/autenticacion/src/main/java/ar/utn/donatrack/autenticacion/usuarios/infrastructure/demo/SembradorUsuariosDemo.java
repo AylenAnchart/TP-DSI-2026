@@ -11,6 +11,7 @@ import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static ar.utn.donatrack.contratos.demo.DatosDemo.*;
@@ -31,14 +32,13 @@ class SembradorUsuariosDemo implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
-        List<NuevoUsuario> demo = List.of(
+        List<NuevoUsuario> demo = new ArrayList<>(List.of(
                 new NuevoUsuario(ADMIN_EMAIL, "Administración DonaTrack", Rol.ADMIN, null, ADMIN.toString(), CLAVE_DEMO),
-                new NuevoUsuario(CHOFER_EMAIL, "Carlos Chofer", Rol.CHOFER, null, CAMION_1_PATENTE, CLAVE_DEMO),
-                new NuevoUsuario(DONANTE_ANA_EMAIL, "Ana Pérez", Rol.DONANTE, "HUMANA", DONANTE_ANA.toString(), CLAVE_DEMO),
-                new NuevoUsuario(DONANTE_ARCOS_EMAIL, "Arcos Plateados S.A.", Rol.DONANTE, "JURIDICA", DONANTE_ARCOS.toString(), CLAVE_DEMO),
-                new NuevoUsuario(ENTIDAD_ESCUELA_EMAIL, "Escuela Rural N°10", Rol.BENEFICIARIA, null, ENTIDAD_ESCUELA.toString(), CLAVE_DEMO),
-                new NuevoUsuario(ENTIDAD_COMEDOR_EMAIL, "Comedor Escobar Sonrisas", Rol.BENEFICIARIA, null, ENTIDAD_COMEDOR.toString(), CLAVE_DEMO),
-                new NuevoUsuario(ENTIDAD_HOGAR_EMAIL, "Hogar de Niños Medrano", Rol.BENEFICIARIA, null, ENTIDAD_HOGAR.toString(), CLAVE_DEMO));
+                new NuevoUsuario(CHOFER_EMAIL, "Carlos Chofer", Rol.CHOFER, null, CAMION_1_PATENTE, CLAVE_DEMO)));
+        DONANTES.forEach(d -> demo.add(new NuevoUsuario(d.email(), d.nombreCompleto(), Rol.DONANTE,
+                d.humana() ? "HUMANA" : "JURIDICA", d.id().toString(), CLAVE_DEMO)));
+        ENTIDADES.forEach(e -> demo.add(new NuevoUsuario(e.email(), e.razonSocial(), Rol.BENEFICIARIA, null,
+                e.id().toString(), CLAVE_DEMO)));
         int creados = 0;
         for (NuevoUsuario u : demo) {
             if (!usuarios.existeEmail(u.email())) {

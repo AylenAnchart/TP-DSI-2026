@@ -53,10 +53,10 @@ class SembradorDatosDemo implements ApplicationRunner {
         if (perfiles.buscar(DONANTE_ANA).isPresent()) {
             return;
         }
-        sembrar(PerfilDonante.nuevo(DONANTE_ANA, "Ana Pérez", DONANTE_ANA_EMAIL, "+54 11 5555-5555", "+54 9 11 5555-5555",
-                MedioNotificacion.EMAIL, true, true, reloj.instant())); // consintió la difusión (ver Donaciones)
-        sembrar(PerfilDonante.nuevo(DONANTE_ARCOS, "Arcos Plateados S.A.", DONANTE_ARCOS_EMAIL, "+54 11 4444-4444", null,
-                MedioNotificacion.EMAIL, false, false, reloj.instant()));
+        // Mismos donantes que Donaciones (DatosDemo.DONANTES); la difusión es la que cada uno consintió.
+        DONANTES.forEach(d -> sembrar(PerfilDonante.nuevo(d.id(), d.nombreCompleto(), d.email(), d.telefono(),
+                d.humana() ? d.telefono() : null, MedioNotificacion.EMAIL, d.humana(), d.humana() && d.difusion(),
+                reloj.instant())));
         rankings.generar(YearMonth.now(reloj).minusMonths(1));
         log.info("Datos demo de incentivos sembrados");
     }
