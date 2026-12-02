@@ -96,6 +96,8 @@ main:focus { outline: none; }
 }
 .nav a:hover, .nav button.enlace:hover { background: var(--c-fondo); }
 .nav a[aria-current="page"] { color: var(--c-primario); background: var(--c-primario-suave); }
+/* "Ingresar" es un botón: en /login conserva su fondo (si no, texto blanco sobre menta, ilegible). */
+.nav a.boton[aria-current="page"] { background: var(--c-primario-oscuro); }
 /* Especificidad 0,2,1: debe ganarle a `button.boton { display: inline-flex }` (0,1,1), definido más abajo. */
 button.boton.menu-boton { display: none; margin-left: auto; }
 .contador { background: var(--c-acento); color: #fff; border-radius: var(--r-pildora); font-size: .75rem; padding: 0 .45rem; min-width: 1.4rem; text-align: center; }
