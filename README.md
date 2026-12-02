@@ -76,6 +76,9 @@ ver [`docs/observabilidad.md`](docs/observabilidad.md).
 | Planificador de rutas (simulación del proveedor externo) | 8090 | — |
 
 Para usar Swagger con endpoints protegidos: `POST /api/auth/login` en Autenticación y pegar el `accessToken` en *Authorize*.
+
+Swagger queda público a propósito para la entrega: documenta la API y cada endpoint sigue exigiendo su token. En un ambiente real se apaga con `SPRINGDOC_API_DOCS_ENABLED=false` y `SPRINGDOC_SWAGGER_UI_ENABLED=false` (lo cubre `DocumentacionApiApagadaTest`).
+
 Requerimiento de la Entrega 1: `GET http://localhost:8081/api/saludo` → `Hola desde el servicio de Donaciones.`
 
 ---
@@ -105,7 +108,7 @@ Cada servicio sigue **Arquitectura Hexagonal** con estructura que "grita" el neg
 ## Tests
 
 ```bash
-./mvnw test        # 331 tests: dominio, casos de uso con fakes, e integración HTTP + JPA + seguridad (detalle: docs/justificaciones.md §4)
+./mvnw test        # 338 tests: dominio, casos de uso con fakes, e integración HTTP + JPA + seguridad (detalle: docs/justificaciones.md §4)
 ```
 
 ## Configuración para integraciones reales
