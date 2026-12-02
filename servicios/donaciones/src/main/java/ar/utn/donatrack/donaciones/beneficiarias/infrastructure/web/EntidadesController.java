@@ -20,6 +20,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.transaction.annotation.Transactional;
@@ -64,8 +65,8 @@ class EntidadesController {
         this.reloj = reloj;
     }
 
-    record EntidadRequest(@NotBlank String razonSocial, @Valid @NotNull DireccionDto direccion, @NotBlank String telefono,
-                          @NotEmpty List<@Email String> emails, String clave) {
+    record EntidadRequest(@NotBlank @Size(max = 255) String razonSocial, @Valid @NotNull DireccionDto direccion, @NotBlank @Size(max = 255) String telefono,
+                          @NotEmpty @Size(max = 20, message = "Como máximo {max} emails") List<@Email @Size(max = 254) String> emails, String clave) {
     }
 
     record EntidadVista(UUID id, String razonSocial, DireccionDto direccion, String direccionFormateada, String telefono,
@@ -76,11 +77,11 @@ class EntidadesController {
         }
     }
 
-    record NecesidadRequest(@NotNull TipoNecesidad tipo, @NotNull UUID subcategoriaId, @NotBlank String descripcion,
-                            @Positive int cantidad, String unidad, Periodicidad periodicidad) {
+    record NecesidadRequest(@NotNull TipoNecesidad tipo, @NotNull UUID subcategoriaId, @NotBlank @Size(max = 1000) String descripcion,
+                            @Positive int cantidad, @Size(max = 255) String unidad, Periodicidad periodicidad) {
     }
 
-    record ActualizarNecesidadRequest(@NotBlank String descripcion, @Positive int cantidad, String unidad) {
+    record ActualizarNecesidadRequest(@NotBlank @Size(max = 1000) String descripcion, @Positive int cantidad, @Size(max = 255) String unidad) {
     }
 
     record NecesidadVista(UUID id, UUID entidadId, String tipo, UUID subcategoriaId, String subcategoria, String descripcion,

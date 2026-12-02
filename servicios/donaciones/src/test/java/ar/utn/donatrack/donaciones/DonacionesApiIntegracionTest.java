@@ -153,6 +153,41 @@ class DonacionesApiIntegracionTest {
                 .andExpect(jsonPath("$.historial.length()").value(2));
     }
 
+    /** Pruebas exploratorias: en el registro y en las necesidades un texto largo daba un 409 genérico. */
+    @Test
+    void enElRegistroYLasNecesidadesUnTextoLargoEsUn400ConElCampo() throws Exception {
+        String largo = "x".repeat(300);
+        String donante = """
+                {"nombre":"%s","apellido":"Pérez","edad":34,"tipoDocumento":"DNI","numeroDocumento":"%d","genero":"FEMENINO",
+                 "direccion":{"calle":"%s","altura":"951","localidad":"CABA"},"contacto":{"email":"l%s@mail.com","telefono":"%s"},"clave":"Donar2026"}"""
+                .formatted(largo, DNI.incrementAndGet(), largo, UUID.randomUUID(), "1".repeat(300));
+        assertThat(erroresDe(post("/api/registro/donantes/humanas"), donante))
+                .contains("nombre", "direccion.calle", "contacto.telefono");
+
+        String entidad = """
+                {"razonSocial":"%s","direccion":{"calle":"Medrano","localidad":"CABA"},"telefono":"1","emails":["e%s@mail.com"]}"""
+                .formatted(largo, UUID.randomUUID());
+        assertThat(erroresDe(post("/api/entidades").with(admin()), entidad)).contains("razonSocial");
+
+        String necesidad = """
+                {"tipo":"EXTRAORDINARIA","subcategoriaId":"%s","descripcion":"%s","cantidad":1}"""
+                .formatted(sillas.id(), "n".repeat(1001));
+        assertThat(erroresDe(post("/api/entidades/" + UUID.randomUUID() + "/necesidades").with(admin()), necesidad))
+                .contains("descripcion");
+    }
+
+    private java.util.List<String> erroresDe(org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder pedido,
+                                             String cuerpo) throws Exception {
+        String r = mvc.perform(pedido.contentType(MediaType.APPLICATION_JSON).content(cuerpo))
+                .andExpect(status().isBadRequest())
+                .andReturn().getResponse().getContentAsString();
+        java.util.List<String> campos = new java.util.ArrayList<>();
+        JsonNode errores = json.readTree(r).get("errores");
+        assertThat(errores).as("400 sin errores por campo: %s", r).isNotNull();
+        errores.fieldNames().forEachRemaining(campos::add);
+        return campos;
+    }
+
     @Test
     void unTextoMasLargoQueSuColumnaEsUn400ConElCampoYNoUn500() throws Exception {
         // Informe de pruebas (problema 5): 5000 caracteres de descripción daban 500 ("Value too long for column").

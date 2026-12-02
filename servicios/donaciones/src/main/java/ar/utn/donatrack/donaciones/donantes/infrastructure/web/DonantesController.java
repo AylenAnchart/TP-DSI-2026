@@ -22,6 +22,7 @@ import ar.utn.donatrack.donaciones.donantes.domain.TipoPersonaJuridica;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
@@ -63,14 +64,14 @@ class DonantesController {
 
     // ------------------------------------------------------------------ DTOs
 
-    record ContactoDto(@NotBlank @Email String email, String telefono, String whatsapp, MedioNotificacion medioPreferido) {
+    record ContactoDto(@NotBlank @Email @Size(max = 254) String email, @Size(max = 255) String telefono, @Size(max = 255) String whatsapp, MedioNotificacion medioPreferido) {
         MediosContacto aDominio() {
             return new MediosContacto(email, telefono, whatsapp, medioPreferido);
         }
     }
 
-    record PersonaHumanaRequest(@NotBlank String nombre, @NotBlank String apellido, @NotNull Integer edad,
-                                @NotNull TipoDocumento tipoDocumento, @NotBlank String numeroDocumento,
+    record PersonaHumanaRequest(@NotBlank @Size(max = 255) String nombre, @NotBlank @Size(max = 255) String apellido, @NotNull Integer edad,
+                                @NotNull TipoDocumento tipoDocumento, @NotBlank @Size(max = 255) String numeroDocumento,
                                 @NotNull Genero genero, @Valid @NotNull DireccionDto direccion,
                                 @Valid @NotNull ContactoDto contacto, String clave, Boolean aceptaDifusionLogros) {
 
@@ -90,11 +91,11 @@ class DonantesController {
         }
     }
 
-    record RepresentanteDto(@NotBlank String nombre, @NotBlank @Email String email) {
+    record RepresentanteDto(@NotBlank @Size(max = 255) String nombre, @NotBlank @Email @Size(max = 254) String email) {
     }
 
-    record PersonaJuridicaRequest(@NotBlank String razonSocial, @NotNull TipoPersonaJuridica tipo, @NotBlank String rubro,
-                                  @NotBlank String cuit, @Valid DireccionDto direccion, @Valid @NotNull ContactoDto contacto,
+    record PersonaJuridicaRequest(@NotBlank @Size(max = 255) String razonSocial, @NotNull TipoPersonaJuridica tipo, @NotBlank @Size(max = 255) String rubro,
+                                  @NotBlank @Size(max = 255) String cuit, @Valid DireccionDto direccion, @Valid @NotNull ContactoDto contacto,
                                   List<@Valid RepresentanteDto> representantes, String clave) {
         RegistrarPersonaJuridica.Comando aComando(String claveEfectiva) {
             return new RegistrarPersonaJuridica.Comando(razonSocial, tipo, rubro, new Documento(TipoDocumento.CUIT, cuit),

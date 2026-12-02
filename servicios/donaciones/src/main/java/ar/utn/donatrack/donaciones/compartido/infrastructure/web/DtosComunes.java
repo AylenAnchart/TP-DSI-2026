@@ -4,6 +4,7 @@ import ar.utn.donatrack.donaciones.compartido.domain.Coordenadas;
 import ar.utn.donatrack.donaciones.compartido.domain.Direccion;
 import ar.utn.donatrack.donaciones.compartido.domain.Pagina;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 import java.util.List;
 
@@ -12,8 +13,8 @@ public final class DtosComunes {
     private DtosComunes() {
     }
 
-    public record DireccionDto(@NotBlank String calle, String altura, @NotBlank String localidad, String provincia,
-                               String codigoPostal, Double latitud, Double longitud) {
+    public record DireccionDto(@NotBlank @Size(max = 255) String calle, @Size(max = 255) String altura, @NotBlank @Size(max = 255) String localidad, @Size(max = 255) String provincia,
+                               @Size(max = 255) String codigoPostal, Double latitud, Double longitud) {
 
         public Direccion aDominio() {
             Coordenadas c = latitud == null || longitud == null ? null : new Coordenadas(latitud, longitud);
